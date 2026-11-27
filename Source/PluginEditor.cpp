@@ -1,0 +1,290 @@
+#include "PluginEditor.h"
+
+using namespace juce;
+
+namespace
+{
+const Colour bg (0xff1b1c1f), panel (0xff26282d), edge (0xff3a3d44), ink (0xffe8e4da),
+             dim (0xff8c8a84), yel (0xfff2c230), hot (0xffe8743b);
+}
+
+// ---------------------------------------------------------------------------
+HappoLook::HappoLook()
+{
+    setColour (Slider::textBoxTextColourId, ink);
+    setColour (Slider::textBoxOutlineColourId, Colours::transparentBlack);
+    setColour (Slider::textBoxBackgroundColourId, Colours::transparentBlack);
+    setColour (Label::textColourId, ink);
+    setColour (ComboBox::backgroundColourId, panel);
+    setColour (ComboBox::outlineColourId, edge);
+    setColour (ComboBox::textColourId, ink);
+    setColour (ComboBox::arrowColourId, yel);
+    setColour (PopupMenu::backgroundColourId, panel);
+    setColour (PopupMenu::textColourId, ink);
+    setColour (PopupMenu::highlightedBackgroundColourId, yel.withAlpha (0.25f));
+    setColour (PopupMenu::highlightedTextColourId, ink);
+    setColour (TextButton::buttonColourId, panel);
+    setColour (TextButton::buttonOnColourId, hot);
+    setColour (TextButton::textColourOffId, ink);
+    setColour (TextButton::textColourOnId, Colours::black);
+    setColour (Slider::backgroundColourId, panel);
+    setColour (Slider::trackColourId, yel);
+}
+
+void HappoLook::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider& s)
+{
+    const auto b = Rectangle<int> (x, y, w, h).toFloat().reduced (4.0f);
+    const float r = jmin (b.getWidth(), b.getHeight()) * 0.5f;
+    const auto c = b.getCentre();
+    const float ang = start + pos * (end - start);
+    const float alpha = s.isEnabled() ? 1.0f : 0.35f;
+
+    Path track;
+    track.addCentredArc (c.x, c.y, r - 2, r - 2, 0.0f, start, end, true);
+    g.setColour (edge.withMultipliedAlpha (alpha));
+    g.strokePath (track, PathStrokeType (3.0f, PathStrokeType::curved, PathStrokeType::rounded));
+
+    Path val;
+    val.addCentredArc (c.x, c.y, r - 2, r - 2, 0.0f, start, ang, true);
+    g.setColour (yel.withMultipliedAlpha (alpha));
+    g.strokePath (val, PathStrokeType (3.0f, PathStrokeType::curved, PathStrokeType::rounded));
+
+    const float kr = r - 7.0f;
+    g.setColour (Colour (0xff32353b).withMultipliedAlpha (alpha));
+    g.fillEllipse (c.x - kr, c.y - kr, kr * 2, kr * 2);
+    g.setColour (ink.withMultipliedAlpha (alpha));
+    const Point<float> tip (c.x + (kr - 3) * std::sin (ang), c.y - (kr - 3) * std::cos (ang));
+    g.drawLine ({ c.getPointOnCircumference (kr * 0.25f, ang), tip }, 2.0f);
+}
+
+void HappoLook::drawGroupComponentOutline (Graphics& g, int w, int h, const String& text, const Justification&, GroupComponent&)
+{
+    auto b = Rectangle<int> (0, 0, w, h).toFloat().reduced (1.0f);
+    g.setColour (panel);
+    g.fillRoundedRectangle (b.withTrimmedTop (8), 6.0f);
+    g.setColour (edge);
+    g.drawRoundedRectangle (b.withTrimmedTop (8), 6.0f, 1.0f);
+    g.setFont (FontOptions (12.0f, Font::bold));
+    const int tw = GlyphArrangement::getStringWidthInt (g.getCurrentFont(), text) + 12;
+    g.setColour (bg);
+    g.fillRect (10, 0, tw, 16);
+    g.setColour (yel);
+    g.drawText (text, 16, 0, tw, 16, Justification::centredLeft);
+}
+
+// ---------------------------------------------------------------------------
+HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p)
+{
+    setLookAndFeel (&look);
+
+    for (auto* gr : { &gOsc, &gFilter, &gAmp, &gFlags, &gDist, &gOut })
+        addAndMakeVisible (*gr);
+    gOsc.setText ("OSKILLAATTORI");
+    gFilter.setText ("SUODIN");
+    gAmp.setText ("VCA & SLIDE");
+    gFlags.setText ("303-LIPUT (MIDI)");
+    gDist.setText (hp::u8 ("SÄRÖ (RAT)"));
+    gOut.setText ("ULOS");
+
+    title.setText ("HAPPO", dontSendNotification);
+    title.setFont (FontOptions (26.0f, Font::bold));
+    title.setColour (Label::textColourId, yel);
+    addAndMakeVisible (title);
+
+    hint.setText (hp::u8 ("Slide-nuotti pohjassa = liuku seuraavaan nuottiin, gate auki · Aksenttinuotti tai kova velocity = aksentti · v" KH_VERSION),
+                  dontSendNotification);
+    hint.setFont (FontOptions (12.0f));
+    hint.setColour (Label::textColourId, dim);
+    addAndMakeVisible (hint);
+
+    // presetit
+    for (int i = 0; i < proc.getNumPrograms(); ++i)
+        presetBox.addItem (proc.getProgramName (i), i + 1);
+    presetBox.setTextWhenNothingSelected ("Presetit");
+    presetBox.onChange = [this]
+    {
+        if (const int id = presetBox.getSelectedId(); id > 0)
+            proc.setCurrentProgram (id - 1);
+    };
+    addAndMakeVisible (presetBox);
+
+    filterBox.addItemList (hp::filterTypeNames(), 1);
+    filterAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, hp::id::filterType, filterBox);
+    filterBox.onChange = [this] { updateEnablement(); };
+    addAndMakeVisible (filterBox);
+
+    using namespace hp::id;
+    knob (wave, "Aalto");
+    knob (sub, "Sub");
+    knob (tune, "Viritys");
+    knob (cutoff, "Cutoff");
+    knob (reso, "Reso");
+    knob (envMod, "Env Mod");
+    knob (decay, "Decay");
+    knob (accent, "Aksentti");
+    knob (drive, "Drive");
+    knob (hp::id::acid, "Happo");
+    knob (keyTrack, "Seuranta");
+    knob (ampDecay, "VCA-decay");
+    knob (slideTime, "Slide-aika");
+    knob (slideKey, "Slide-nuotti", Slider::IncDecButtons);
+    knob (accentKey, "Aksenttinuotti", Slider::IncDecButtons);
+    knob (accentVel, "Aksentti-velocity", Slider::IncDecButtons);
+    knob (dist, hp::u8 ("Särö"));
+    knob (tone, hp::u8 ("Sävy"));
+    knob (distMix, "Mix");
+    knob (volume, "Voimakkuus");
+
+    byId[hp::id::acid]->slider.setTooltip (hp::u8 ("Vain Villapaidalle: 0 = Pas-Isel, 1 = 303-henkinen"));
+
+    auto setupLearn = [this] (TextButton& b, int which)
+    {
+        b.setClickingTogglesState (true);
+        b.setTooltip (hp::u8 ("Paina ja soita nuotti: siitä tulee tämä lippunuotti"));
+        b.onClick = [this, &b, which]
+        {
+            learnSlide.setToggleState (which == 1 && b.getToggleState(), dontSendNotification);
+            learnAccent.setToggleState (which == 2 && b.getToggleState(), dontSendNotification);
+            proc.learnedNote.store (-1);
+            proc.learnWhich.store (b.getToggleState() ? which : 0);
+        };
+        addAndMakeVisible (b);
+    };
+    setupLearn (learnSlide, 1);
+    setupLearn (learnAccent, 2);
+
+    updateEnablement();
+    setSize (980, 470);
+    startTimerHz (20);
+}
+
+HappoEditor::~HappoEditor()
+{
+    proc.learnWhich.store (0);
+    setLookAndFeel (nullptr);
+}
+
+HappoEditor::Knob& HappoEditor::knob (const char* pid, const String& name, Slider::SliderStyle style)
+{
+    auto k = std::make_unique<Knob>();
+    k->slider.setSliderStyle (style);
+    if (style == Slider::IncDecButtons)
+    {
+        k->slider.setTextBoxStyle (Slider::TextBoxLeft, false, 90, 22);
+        k->slider.setIncDecButtonsMode (Slider::incDecButtonsDraggable_Vertical);
+    }
+    else
+        k->slider.setTextBoxStyle (Slider::TextBoxBelow, false, 80, 16);
+    k->label.setText (name, dontSendNotification);
+    k->label.setJustificationType (Justification::centred);
+    k->label.setFont (FontOptions (13.0f));
+    addAndMakeVisible (k->slider);
+    addAndMakeVisible (k->label);
+    k->att = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.apvts, pid, k->slider);
+    auto& ref = *k;
+    byId[pid] = k.get();
+    knobs.push_back (std::move (k));
+    return ref;
+}
+
+void HappoEditor::updateEnablement()
+{
+    const int ft = filterBox.getSelectedItemIndex();
+    byId[hp::id::acid]->slider.setEnabled (ft == hp::fVillapaita);
+    byId[hp::id::acid]->label.setAlpha (ft == hp::fVillapaita ? 1.0f : 0.4f);
+}
+
+void HappoEditor::timerCallback()
+{
+    const int n = proc.learnedNote.load();
+    const int which = proc.learnWhich.load();
+    if (n >= 0 && which != 0)
+    {
+        if (auto* prm = proc.apvts.getParameter (which == 1 ? hp::id::slideKey : hp::id::accentKey))
+            prm->setValueNotifyingHost (prm->convertTo0to1 ((float) n));
+        proc.learnWhich.store (0);
+        proc.learnedNote.store (-1);
+        learnSlide.setToggleState (false, dontSendNotification);
+        learnAccent.setToggleState (false, dontSendNotification);
+    }
+}
+
+void HappoEditor::paint (Graphics& g)
+{
+    g.fillAll (bg);
+}
+
+void HappoEditor::placeRow (Rectangle<int> area, std::initializer_list<Knob*> ks)
+{
+    const int w = area.getWidth() / (int) ks.size();
+    for (auto* k : ks)
+    {
+        auto cell = area.removeFromLeft (w).reduced (4, 0);
+        k->label.setBounds (cell.removeFromTop (18));
+        k->slider.setBounds (cell);
+    }
+}
+
+void HappoEditor::resized()
+{
+    using namespace hp::id;
+    auto b = getLocalBounds().reduced (12);
+    auto top = b.removeFromTop (36);
+    title.setBounds (top.removeFromLeft (140));
+    presetBox.setBounds (top.removeFromRight (220).reduced (0, 4));
+    hint.setBounds (top.reduced (8, 0));
+    b.removeFromTop (6);
+
+    const int rowH = 200;
+    auto row1 = b.removeFromTop (rowH);
+    b.removeFromTop (10);
+    auto row2 = b.removeFromTop (rowH);
+
+    auto inner = [] (Group& g, Rectangle<int> r)
+    {
+        g.setBounds (r);
+        return r.reduced (10, 0).withTrimmedTop (22).withTrimmedBottom (8);
+    };
+
+    // rivi 1: oskillaattori | suodin
+    {
+        auto o = inner (gOsc, row1.removeFromLeft (250));
+        placeRow (o.withTrimmedTop (36).withHeight (110), { byId[wave], byId[sub], byId[tune] });
+        row1.removeFromLeft (10);
+        auto f = inner (gFilter, row1);
+        auto head = f.removeFromTop (28);
+        filterBox.setBounds (head.removeFromLeft (200).reduced (0, 2));
+        f.removeFromTop (8);
+        placeRow (f.withHeight (110), { byId[cutoff], byId[reso], byId[envMod], byId[decay], byId[accent],
+                                         byId[drive], byId[hp::id::acid], byId[keyTrack] });
+    }
+    // rivi 2: VCA & slide | liput | särö | ulos
+    {
+        auto a = inner (gAmp, row2.removeFromLeft (200));
+        placeRow (a.withTrimmedTop (36).withHeight (110), { byId[ampDecay], byId[slideTime] });
+        row2.removeFromLeft (10);
+
+        auto fl = inner (gFlags, row2.removeFromLeft (300));
+        fl.removeFromTop (6);
+        auto line = [&] (Knob* k, TextButton* learn)
+        {
+            auto r = fl.removeFromTop (44);
+            k->label.setJustificationType (Justification::centredLeft);
+            k->label.setBounds (r.removeFromTop (18));
+            if (learn != nullptr) learn->setBounds (r.removeFromRight (50).reduced (2, 1));
+            k->slider.setBounds (r.removeFromLeft (180));
+            fl.removeFromTop (4);
+        };
+        line (byId[slideKey], &learnSlide);
+        line (byId[accentKey], &learnAccent);
+        line (byId[accentVel], nullptr);
+        row2.removeFromLeft (10);
+
+        auto out = inner (gOut, row2.removeFromRight (120));
+        placeRow (out.withTrimmedTop (36).withHeight (110), { byId[volume] });
+        row2.removeFromRight (10);
+
+        auto d = inner (gDist, row2);
+        placeRow (d.withTrimmedTop (36).withHeight (110), { byId[dist], byId[tone], byId[distMix] });
+    }
+}

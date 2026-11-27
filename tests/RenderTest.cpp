@@ -1,0 +1,184 @@
+// Offline-renderöinti oikean prosessorin läpi: acid-kuvio slide- ja
+// aksenttinuoteilla jokaisella suotimella ja jokaisella presetillä.
+// Tarkistaa NaN:t, tasot, slide-gaten ja aksentin vaikutuksen; kirjoittaa WAVit.
+// HP_BUILD_TESTS=ON; ajo: RenderTest [kansio]
+#include <juce_audio_formats/juce_audio_formats.h>
+#include "PluginProcessor.h"
+#include "PluginEditor.h"
+
+using namespace juce;
+
+namespace
+{
+const double SR = 48000.0;
+const int BLOCK = 256;
+
+struct Ev { double t; int note; bool on; float vel; };
+
+void setParam (HappoProcessor& p, const char* pid, float v)
+{
+    auto* prm = p.apvts.getParameter (pid);
+    prm->setValueNotifyingHost (prm->convertTo0to1 (v));
+}
+
+// 16 askelta, 138 BPM. Liput tulevat varatuilla nuoteilla 12 (slide) ja 14 (aksentti),
+// samaan aikaan kuin nuotti ja välillä tarkoituksella "väärässä" järjestyksessä.
+std::vector<Ev> acidPattern (double seconds, bool useKeys)
+{
+    const int note[16] = { 36, 48, 36, 39, 36, 51, 48, 36, 43, 36, 46, 48, 36, 39, 41, 36 };
+    const bool acc[16] = { 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0 };
+    const bool sl[16]  = { 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0 };
+    const double step = 60.0 / 138.0 / 4.0;
+    std::vector<Ev> ev;
+    for (int st = 0; st * step < seconds - step; ++st)
+    {
+        const int s = st % 16;
+        const double t = st * step;
+        if (useKeys && acc[s]) ev.push_back ({ t, 14, true, 1.0f });
+        ev.push_back ({ t, note[s], true, 0.6f });
+        if (useKeys && sl[s]) ev.push_back ({ t, 12, true, 1.0f }); // slide nuotin JÄLKEEN
+        ev.push_back ({ t + step * 0.5, note[s], false, 0.0f });
+        if (useKeys && sl[s]) ev.push_back ({ t + step, 12, false, 0.0f }); // loppuu kun seuraava alkaa
+        if (useKeys && acc[s]) ev.push_back ({ t + step * 0.5, 14, false, 0.0f });
+    }
+    std::stable_sort (ev.begin(), ev.end(), [] (const Ev& a, const Ev& b) { return a.t < b.t; });
+    return ev;
+}
+
+AudioBuffer<float> render (HappoProcessor& proc, const std::vector<Ev>& ev, double seconds)
+{
+    proc.prepareToPlay (SR, BLOCK);
+    const int total = (int) (seconds * SR);
+    AudioBuffer<float> out (2, total), buf (2, BLOCK);
+    for (int pos = 0; pos < total; pos += BLOCK)
+    {
+        const int len = jmin (BLOCK, total - pos);
+        buf.setSize (2, len, false, false, true);
+        MidiBuffer midi;
+        for (auto& e : ev)
+        {
+            const int s = (int) std::lround (e.t * SR);
+            if (s >= pos && s < pos + len)
+                midi.addEvent (e.on ? MidiMessage::noteOn (1, e.note, e.vel) : MidiMessage::noteOff (1, e.note), s - pos);
+        }
+        proc.processBlock (buf, midi);
+        for (int ch = 0; ch < 2; ++ch) out.copyFrom (ch, pos, buf, ch, 0, len);
+    }
+    return out;
+}
+
+float rmsOf (const AudioBuffer<float>& a, int from, int to)
+{
+    double s = 0;
+    for (int i = from; i < to; ++i) s += a.getSample (0, i) * a.getSample (0, i);
+    return (float) std::sqrt (s / jmax (1, to - from));
+}
+
+void writeWav (const File& f, const AudioBuffer<float>& a)
+{
+    f.deleteFile();
+    WavAudioFormat wav;
+    if (auto os = f.createOutputStream())
+        if (auto w = std::unique_ptr<AudioFormatWriter> (wav.createWriterFor (os.get(), SR, 2, 24, {}, 0)))
+        {
+            os.release();
+            w->writeFromAudioSampleBuffer (a, 0, a.getNumSamples());
+        }
+}
+} // namespace
+
+int main (int argc, char** argv)
+{
+    ScopedJuceInitialiser_GUI init;
+    const File dir = argc > 1 ? File::getCurrentWorkingDirectory().getChildFile (argv[1]) : File::getCurrentWorkingDirectory();
+    dir.createDirectory();
+    int failures = 0;
+    auto check = [&] (bool ok, const String& what)
+    {
+        std::printf ("%s %s\n", ok ? "  ok  " : "  FAIL", what.toRawUTF8());
+        if (! ok) ++failures;
+    };
+
+    const double secs = 7.0;
+    const auto pattern = acidPattern (secs, true);
+
+    // --- suotimet
+    for (int ft = 0; ft < hp::filterTypeNames().size(); ++ft)
+    {
+        HappoProcessor proc;
+        setParam (proc, hp::id::filterType, (float) ft);
+        auto a = render (proc, pattern, secs);
+        bool finite = true; float peak = 0;
+        for (int i = 0; i < a.getNumSamples(); ++i)
+        {
+            const float v = a.getSample (0, i);
+            finite &= std::isfinite (v);
+            peak = jmax (peak, std::abs (v));
+        }
+        const float rms = rmsOf (a, 0, a.getNumSamples());
+        check (finite && peak <= 1.0f && rms > 0.005f,
+               hp::filterTypeNames()[ft] + String::formatted (": peak %.2f, rms %.3f", peak, rms));
+        writeWav (dir.getChildFile ("suodin_" + String (ft) + ".wav"), a);
+    }
+
+    // --- slide pitää gaten auki: askeleen 1 (slide) loppu soi, askeleen 2 (ei slidea) loppu hiljainen
+    {
+        HappoProcessor proc;
+        auto a = render (proc, pattern, 2.0);
+        const double step = 60.0 / 138.0 / 4.0;
+        const int lat = hp::Engine::latencySamples();
+        auto tail = [&] (int st) { const int e = (int) ((st + 1) * step * SR) + lat; return rmsOf (a, e - 600, e - 100); };
+        check (tail (1) > 4.0f * tail (2) && tail (1) > 0.01f,
+               String::formatted ("slide-gate: askel 1 loppu %.4f vs askel 2 loppu %.4f", tail (1), tail (2)));
+    }
+
+    // --- aksentti: sama kuvio ilman lippuja on hiljaisempi
+    {
+        HappoProcessor p1, p2;
+        auto a = render (p1, pattern, 3.0);
+        auto b = render (p2, acidPattern (3.0, false), 3.0);
+        const float ra = rmsOf (a, 0, a.getNumSamples()), rb = rmsOf (b, 0, b.getNumSamples());
+        check (ra > rb * 1.15f, String::formatted ("aksentit nostavat tasoa: %.3f vs %.3f", ra, rb));
+    }
+
+    // --- presetit
+    {
+        HappoProcessor proc;
+        for (int i = 0; i < proc.getNumPrograms(); ++i)
+        {
+            proc.setCurrentProgram (i);
+            auto a = render (proc, pattern, 3.0);
+            float peak = 0; bool finite = true;
+            for (int s = 0; s < a.getNumSamples(); ++s) { finite &= std::isfinite (a.getSample (0, s)); peak = jmax (peak, std::abs (a.getSample (0, s))); }
+            const float rms = rmsOf (a, 0, a.getNumSamples());
+            check (finite && rms > 0.005f, "preset " + proc.getProgramName (i) + String::formatted (": peak %.2f rms %.3f", peak, rms));
+            writeWav (dir.getChildFile ("preset_" + String (i) + ".wav"), a);
+        }
+    }
+
+    // --- tilan tallennus ja palautus
+    {
+        HappoProcessor a, b;
+        setParam (a, hp::id::cutoff, 1234.0f);
+        setParam (a, hp::id::slideKey, 20.0f);
+        MemoryBlock mb;
+        a.getStateInformation (mb);
+        b.setStateInformation (mb.getData(), (int) mb.getSize());
+        const float c = b.apvts.getRawParameterValue (hp::id::cutoff)->load();
+        const float k = b.apvts.getRawParameterValue (hp::id::slideKey)->load();
+        check (std::abs (c - 1234.0f) < 1.0f && (int) k == 20, String::formatted ("tila: cutoff %.0f slide %d", c, (int) k));
+    }
+
+    // --- käyttöliittymän kuva (tarkistusta varten)
+    {
+        HappoProcessor proc;
+        std::unique_ptr<AudioProcessorEditor> ed (proc.createEditor());
+        auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+        File f = dir.getChildFile ("editor.png");
+        f.deleteFile();
+        if (auto os = f.createOutputStream()) PNGImageFormat().writeImageToStream (img, *os);
+    }
+
+    std::printf (failures == 0 ? "KAIKKI OK\n" : "%d VIRHETTÄ\n", failures);
+    return failures == 0 ? 0 : 1;
+}
