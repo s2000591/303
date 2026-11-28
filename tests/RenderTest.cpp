@@ -156,6 +156,34 @@ int main (int argc, char** argv)
         }
     }
 
+    // --- särötyypit, phaser ja multiband: äärellinen, ei liian kova, ei hiljainen
+    {
+        for (int t = 0; t < hp::distTypeNames().size(); ++t)
+            for (float sq : { 0.0f, 1.0f })
+            {
+                HappoProcessor proc;
+                setParam (proc, hp::id::distType, (float) t);
+                setParam (proc, hp::id::distMix, 1.0f);
+                setParam (proc, hp::id::dist, 1.0f);
+                setParam (proc, hp::id::bandFocus, 1.0f);
+                setParam (proc, hp::id::phAmount, 1.0f);
+                setParam (proc, hp::id::phFeedback, 0.95f);
+                setParam (proc, hp::id::mbSquash, sq);
+                setParam (proc, hp::id::mbScream, 1.0f);
+                auto a = render (proc, pattern, 3.0);
+                float peak = 0; bool finite = true;
+                for (int s = 0; s < a.getNumSamples(); ++s) { finite &= std::isfinite (a.getSample (0, s)); peak = jmax (peak, std::abs (a.getSample (0, s))); }
+                const float rms = rmsOf (a, 0, a.getNumSamples());
+                check (finite && rms > 0.01f && peak <= 1.0f,
+                       hp::distTypeNames()[t] + String::formatted (" + kaista + phaser + puristus %.0f: peak %.2f rms %.3f", sq, peak, rms));
+            }
+        HappoProcessor proc;
+        auto* c = proc.apvts.getParameter (hp::id::cutoff);
+        const float mid = c->convertFrom0to1 (0.5f), west = c->convertFrom0to1 (1.0f / 6.0f);
+        check (mid > 450.0f && mid < 650.0f && west > 100.0f && west < 170.0f,
+               String::formatted ("cutoff-käyrä: keskellä %.0f Hz, lännessä %.0f Hz", mid, west));
+    }
+
     // --- tilan tallennus ja palautus
     {
         HappoProcessor a, b;

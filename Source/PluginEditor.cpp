@@ -45,7 +45,10 @@ void HappoLook::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float
     g.strokePath (track, PathStrokeType (3.0f, PathStrokeType::curved, PathStrokeType::rounded));
 
     Path val;
-    val.addCentredArc (c.x, c.y, r - 2, r - 2, 0.0f, start, ang, true);
+    // kaksisuuntaiset (min < 0 < max) piirtyvät keskeltä
+    const bool bipolar = s.getMinimum() < 0 && s.getMaximum() > 0;
+    const float from = bipolar ? (float) (start + (end - start) * s.valueToProportionOfLength (0.0)) : start;
+    val.addCentredArc (c.x, c.y, r - 2, r - 2, 0.0f, jmin (from, ang), jmax (from, ang), true);
     g.setColour (yel.withMultipliedAlpha (alpha));
     g.strokePath (val, PathStrokeType (3.0f, PathStrokeType::curved, PathStrokeType::rounded));
 
@@ -77,14 +80,18 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
 {
     setLookAndFeel (&look);
 
-    for (auto* gr : { &gOsc, &gFilter, &gAmp, &gFlags, &gDist, &gOut })
+    for (auto* gr : { &gOsc, &gFilter, &gAmp, &gFlags, &gDist, &gOut, &gBand, &gEq, &gPhaser, &gComp })
         addAndMakeVisible (*gr);
     gOsc.setText ("OSKILLAATTORI");
     gFilter.setText ("SUODIN");
     gAmp.setText ("VCA & SLIDE");
     gFlags.setText ("303-LIPUT (MIDI)");
-    gDist.setText (hp::u8 ("SÄRÖ (RAT)"));
+    gDist.setText (hp::u8 ("SÄRÖ"));
     gOut.setText ("ULOS");
+    gBand.setText (hp::u8 ("SÄRÖN KAISTA"));
+    gEq.setText ("EQ");
+    gPhaser.setText ("PHASER");
+    gComp.setText ("PURISTUS (MULTIBAND)");
 
     title.setText ("HAPPO", dontSendNotification);
     title.setFont (FontOptions (26.0f, Font::bold));
@@ -134,6 +141,37 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
     knob (tone, hp::u8 ("Sävy"));
     knob (distMix, "Mix");
     knob (volume, "Voimakkuus");
+    knob (bandFreq, "Kaista");
+    knob (bandFocus, "Fokus");
+    knob (eqLow, "Basso");
+    knob (eqMid, "Keski");
+    knob (eqHigh, "Kirkkaus");
+    knob (phAmount, hp::u8 ("Määrä"));
+    knob (phRate, "Nopeus");
+    knob (phFeedback, "Feedback");
+    knob (mbSquash, "Puristus");
+    knob (mbScream, "Kiljunta");
+
+    distBox.addItemList (hp::distTypeNames(), 1);
+    distAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, hp::id::distType, distBox);
+    distBox.setTooltip (hp::u8 ("RAT = 303:n klassikko. Overdrive = Tube Screamer: basso pysyy puhtaana, keskiä ajetaan. "
+                                "Fuzz = Big Muff: paksu ja kuoppainen. Taittaja = aaltotaittaja: metallinen, yläsävelet taittuvat. "
+                                "Bittimurska = näytetaajuus ja bitit alas (aliasointi on tarkoituksellista)."));
+    addAndMakeVisible (distBox);
+
+    auto tip = [this] (const char* pid, const char* t) { byId[pid]->slider.setTooltip (hp::u8 (t)); };
+    tip (cutoff, "Logaritminen: jokainen oktaavi vie yhtä paljon liikettä. 60 Hz – 5 kHz; Env Mod ja aksentti vievät tämän yli.");
+    tip (drive, "Suotimen oma drive. Herkkä: sopiva kohta riippuu suotimesta, resosta ja säröstä (esim. Katkarapu + kova särö: n. 30–70 %).");
+    tip (bandFreq, "Säröä ajavan kaistan keskitaajuus. Acidille hyvä alue on noin 400–800 Hz.");
+    tip (bandFocus, "0 = koko signaali säröön. Ylöspäin yhä enemmän pelkkä Kaista menee (korostettuna) säröön ja muu kulkee puhtaana rinnalla: basso pysyy tiukkana, keskialue kirkuu.");
+    tip (eqLow, "Low shelf 120 Hz");
+    tip (eqMid, "Keskialue 800 Hz");
+    tip (eqHigh, "High shelf 3.5 kHz");
+    tip (phAmount, "Phaserin määrä (syvyys ja mix samassa). 0 = pois.");
+    tip (phRate, "Pyyhkäisyn pituus tahdistettuna tempoon. Pyyhkäisy alkaa alhaalta tahdin alussa.");
+    tip (phFeedback, "Pieni = pehmeä, suuri = metallinen ja kirkuva.");
+    tip (mbSquash, "Kolmen kaistan kompressori (150 Hz / 2.5 kHz). Alussa vain liimaa (alaspäin), puolivälistä OTT-tyyppinen: myös hiljaiset hännät nousevat. 0 = pois.");
+    tip (mbScream, "Keski- ja yläkaista: − = resonanssipiikit painetaan alas, + = vain ylöspäin, jolloin kirkuna ja hännät tulevat esiin.");
 
     byId[hp::id::acid]->slider.setTooltip (hp::u8 ("Vain Villapaidalle: 0 = Pas-Isel, 1 = 303-henkinen"));
 
@@ -154,7 +192,7 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
     setupLearn (learnAccent, 2);
 
     updateEnablement();
-    setSize (980, 470);
+    setSize (980, 690);
     startTimerHz (20);
 }
 
@@ -285,6 +323,23 @@ void HappoEditor::resized()
         row2.removeFromRight (10);
 
         auto d = inner (gDist, row2);
-        placeRow (d.withTrimmedTop (36).withHeight (110), { byId[dist], byId[tone], byId[distMix] });
+        distBox.setBounds (d.removeFromTop (34).reduced (4, 4));
+        placeRow (d.withTrimmedTop (2).withHeight (110), { byId[dist], byId[tone], byId[distMix] });
+    }
+    b.removeFromTop (10);
+    // rivi 3: särön kaista | EQ | phaser | puristus
+    {
+        auto row3 = b.removeFromTop (rowH - 30);
+        auto r = inner (gBand, row3.removeFromLeft (200));
+        placeRow (r.withTrimmedTop (14).withHeight (110), { byId[bandFreq], byId[bandFocus] });
+        row3.removeFromLeft (10);
+        r = inner (gEq, row3.removeFromLeft (270));
+        placeRow (r.withTrimmedTop (14).withHeight (110), { byId[eqLow], byId[eqMid], byId[eqHigh] });
+        row3.removeFromLeft (10);
+        r = inner (gPhaser, row3.removeFromLeft (270));
+        placeRow (r.withTrimmedTop (14).withHeight (110), { byId[phAmount], byId[phRate], byId[phFeedback] });
+        row3.removeFromLeft (10);
+        r = inner (gComp, row3);
+        placeRow (r.withTrimmedTop (14).withHeight (110), { byId[mbSquash], byId[mbScream] });
     }
 }

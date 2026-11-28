@@ -8,17 +8,23 @@ Suotimet tulevat [filtteri](https://github.com/s2000591/filtteri)-reposta (`Sour
 
 ## Ääniketju
 
-Oskillaattori (saha ↔ kantti + −1 okt sub) → suodin → VCA → RAT-tyyppinen särö → turvaketju
+Oskillaattori (saha ↔ kantti + −1 okt sub) → suodin → VCA → säröä ajava kaista → särö → EQ → phaser → multiband-kompressori → turvaketju
 
 | Osa | Säätimet | Huom. |
 |---|---|---|
 | Oskillaattori | Aalto, Sub, Viritys | Aalto liukuu sahasta kanttiin. Sub ja liukuva aalto ovat lisäyksiä 303:een verrattuna |
-| Suodin | Tyyppi, Cutoff, Reso, Env Mod, Decay, Aksentti, Drive, Happo, Seuranta | Tyypit: **Kumiankka** (303-tyyppinen diodiporras), **Villapaita** (Happo = acid-tila, 0 = Pas-Isel, 1 = 303-henkinen), **Katkarapu** LP/BP/HP |
+| Suodin | Tyyppi, Cutoff, Reso, Env Mod, Decay, Aksentti, Drive, Happo, Seuranta | Tyypit: **Kumiankka** (303-tyyppinen diodiporras), **Villapaita** (Happo = acid-tila, 0 = Pas-Isel, 1 = 303-henkinen), **Katkarapu** LP/BP/HP. Cutoff on logaritminen, 60 Hz – 5 kHz, eli keskellä noin 550 Hz |
 | VCA & slide | VCA-decay (max = ∞, ei vaimene), Slide-aika | 303:ssa molemmat olivat kiinteitä |
-| Särö (RAT) | Särö, Sävy, Mix | Mix 0 = ei säröä. Op-ampin kaistanrajoitus suurella gainilla, kova diodileikkaus, Filter-tyyppinen sävysäädin |
+| Särö | Tyyppi, Särö, Sävy, Mix | Mix 0 = ei säröä. Tyypit: **RAT** (op-ampin kaistanrajoitus, kova diodileikkaus), **Overdrive** (Tube Screamer: vain 720 Hz:n yläpuoli säröytyy, basso pysyy puhtaana), **Fuzz** (Big Muff: kaksi leikkausastetta ja keskikuoppa), **Taittaja** (aaltotaittaja), **Bittimurska** (näytetaajuus ja bitit alas, aliasointi tarkoituksellista). Kaikki 2× ylinäytteistettyinä |
+| Särön kaista | Kaista, Fokus | Fokus 0 = koko signaali säröön. Ylöspäin yhä enemmän pelkkä Kaista (200 Hz – 2 kHz) menee korostettuna säröön, ja loppu kulkee puhtaana rinnalla. Basso pysyy tiukkana, keskialue kirkuu. Acidille hyvä alue on noin 400–800 Hz |
+| EQ | Basso, Keski, Kirkkaus | ±12 dB: low shelf 120 Hz, keski 800 Hz, high shelf 3,5 kHz |
+| Phaser | Määrä, Nopeus, Feedback | 6 vaihetta, pyyhkäisy 200 Hz – 4 kHz. Nopeus on tahdistettu tempoon (4 tahtia … 1/16), ja pyyhkäisy alkaa alhaalta tahdin alussa. Määrä 0 = pois |
+| Puristus | Puristus, Kiljunta | 3 kaistaa (150 Hz / 2,5 kHz). Puristuksen alussa vain alaspäin (liimaa aksentit), puolivälistä alkaen OTT-tyyppisesti myös ylöspäin. **Kiljunta**: − = keski- ja yläkaistan resonanssipiikit painetaan alas, + = keski ja ylä vain ylöspäin, jolloin kirkuna ja hännät tulevat esiin. 0 = pois |
 | Ulos | Voimakkuus | Lopussa aina turvaketju (DC-esto, limitteri −1 dBFS, leikkuri) |
 
-**Drive** tarkoittaa suotimesta riippuen eri asiaa: Kumiankassa diodien kuumuutta, Villapaidassa tulovahvistusta ja Katkarapussa sisäistä säröä/taittumista.
+**Drive** tarkoittaa suotimesta riippuen eri asiaa: Kumiankassa diodien kuumuutta, Villapaidassa tulovahvistusta ja Katkarapussa sisäistä säröä/taittumista. Drive on herkkä, ja sopiva kohta riippuu muista säätimistä. Esimerkiksi Katkarapu kovalla säröllä ja resonanssilla toimii parhaiten noin 30–70 %:ssa.
+
+**Katkaravun resonanssi** pysyy Happossa täytenä myös korkeilla cutoffeilla. filtteri-repon versiossa resonanssi laimenee 900 Hz:n yläpuolella, jolloin Env Modin ja aksenttien ylös viemä cutoff lakkasi kiljumasta.
 
 ## Slide ja aksentti (303-liput)
 
@@ -59,6 +65,13 @@ FL Studiossa (keski-C = C5) sama nuotti 12 näkyy nimellä C0.
 | 7 | Kantti-chip | `samples/p7_kantti_chip.mp3` |
 | 8 | Katkarapu BP | `samples/p8_katkarapu_bp.mp3` |
 | 9 | Drone-ulina | `samples/p9_drone_ulina.mp3` (sama acid-kuvio, VCA ei vaimene) |
+| 10 | Kiljuva rapu | `samples/p10_kiljuva_rapu.mp3` (Katkarapu, kaista 600 Hz, puristus + kiljunta) |
+| 11 | Goa-phaser | `samples/p11_goa_phaser.mp3` (2 tahdin phaser) |
+| 12 | TS-kirskuja | `samples/p12_ts_kirskuja.mp3` |
+| 13 | Fuzz-happo | `samples/p13_fuzz_happo.mp3` |
+| 14 | Taittohappo | `samples/p14_taittohappo.mp3` |
+| 15 | Bittihappo | `samples/p15_bittihappo.mp3` |
+| 16 | OTT-happo | `samples/p16_ott_happo.mp3` |
 
 Näytteet on renderöity testiohjelmalla oikean prosessorin läpi (138 BPM, kuviossa slide- ja aksenttinuotit).
 Presetin vaihto ei muuta slide-/aksenttinuotteja eikä velocity-rajaa.

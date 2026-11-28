@@ -45,6 +45,17 @@ hp::Params HappoProcessor::readParams() const
     e.dist = p (id::dist);
     e.tone = p (id::tone);
     e.distMix = p (id::distMix);
+    e.distType = juce::jlimit (0, (int) dCount - 1, (int) std::lround (p (id::distType)));
+    e.bandFreq = p (id::bandFreq);
+    e.bandFocus = p (id::bandFocus);
+    e.eqLow = p (id::eqLow);
+    e.eqMid = p (id::eqMid);
+    e.eqHigh = p (id::eqHigh);
+    e.phAmount = p (id::phAmount);
+    e.phRate = (int) std::lround (p (id::phRate));
+    e.phFeedback = p (id::phFeedback);
+    e.mbSquash = p (id::mbSquash);
+    e.mbScream = p (id::mbScream);
     e.volumeDb = p (id::volume);
     return e;
 }
@@ -57,6 +68,18 @@ void HappoProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
         return;
 
     engine.setParams (readParams());
+    {
+        double bpm = 120.0, ppq = 0.0;
+        bool playing = false;
+        if (auto* ph = getPlayHead())
+            if (auto pos = ph->getPosition())
+            {
+                if (auto b = pos->getBpm()) bpm = *b;
+                if (auto q = pos->getPpqPosition()) ppq = *q;
+                playing = pos->getIsPlaying();
+            }
+        engine.setTransport (bpm, ppq, playing);
+    }
 
     float* L = buffer.getWritePointer (0);
     float* R = buffer.getWritePointer (1);

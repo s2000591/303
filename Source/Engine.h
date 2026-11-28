@@ -1,7 +1,8 @@
 #pragma once
 // Happo — pieni 303-tyyppinen bassosyntikka. Yksi ääni (mono), ei sekvensseriä.
 // Ääniketju: oskillaattori (saha <-> kantti + sub) -> valittava suodin
-// (Kumiankka / Villapaita / Katkarapu) -> VCA -> RAT-tyyppinen särö.
+// (Kumiankka / Villapaita / Katkarapu) -> VCA -> särö (+ säröä ajava kaista)
+// -> EQ -> phaser -> multiband-kompressori.
 //
 // 303:n sekvensserin liput korvataan varatuilla MIDI-nuoteilla:
 //   slide-nuotti pohjassa  = gate pysyy auki ja nuotit liukuvat toisiinsa
@@ -10,6 +11,7 @@
 #include <array>
 #include <cmath>
 #include "filtteri/KhFilters.h"
+#include "Fx.h"
 
 namespace hp
 {
@@ -39,6 +41,15 @@ struct Params
     float dist = 0.5f;       // RAT: gain
     float tone = 0.6f;       // RAT: 0 tumma .. 1 kirkas
     float distMix = 0.0f;    // 0 = ei säröä
+    int distType = 0;        // DistType
+    float bandFreq = 600.0f; // säröä ajava kaista (Hz)
+    float bandFocus = 0.0f;  // 0 = koko signaali säröön, 1 = vain kaista
+    float eqLow = 0.0f, eqMid = 0.0f, eqHigh = 0.0f; // dB
+    float phAmount = 0.0f;   // 0 = phaser pois
+    int phRate = 2;          // phaserQuarters()
+    float phFeedback = 0.4f;
+    float mbSquash = 0.0f;   // 0 = multiband pois
+    float mbScream = 0.0f;   // -1..1
     float volumeDb = 0.0f;
 };
 
@@ -76,69 +87,6 @@ struct Osc
 };
 
 // ---------------------------------------------------------------------------
-// RAT-tyyppinen särö: taajuusriippuvainen op-amp-vahvistus (basso säröytyy
-// vähemmän kuin keskialue), op-ampin kaistanrajoitus suurella gainilla
-// (LM308:n "tumma kuumuus"), kova diodileikkaus maahan ja yksinapainen
-// Filter-säädin. Ajetaan 2x ylinäytteistettynä, dry/wet sekoitetaan samassa
-// taajuudessa, joten viive on molemmille sama.
-class Rat
-{
-public:
-    void prepare(double fs)
-    {
-        fsBase = fs; fs2 = 2.0 * fs;
-        osU = {}; osD = {};
-        hp1 = hp2 = lpBw = lpTone = 0.0; hp1x = hp2x = 0.0;
-        dc.prepare(fs);
-    }
-    static constexpr int latency() { return kh::Oversampler2x::latency(); }
-
-    void set(double distAmt, double toneAmt, double mixAmt)
-    {
-        gain = std::pow(10.0, (distAmt * distAmt * 62.0) / 20.0); // 1x .. ~1250x
-        mix = mixAmt;
-        aHp1 = std::exp(-2.0 * kPi * 60.0 / fs2);
-        aHp2 = std::exp(-2.0 * kPi * 1500.0 / fs2);
-        const double bw = std::clamp(900000.0 / gain, 1200.0, 0.4 * fs2);
-        aBw = 1.0 - std::exp(-2.0 * kPi * bw / fs2);
-        const double tf = 450.0 * std::pow(40.0, toneAmt); // 450 Hz .. 18 kHz
-        aTone = 1.0 - std::exp(-2.0 * kPi * std::min(tf, 0.45 * fs2) / fs2);
-        makeup = 0.55 / (1.0 + 0.15 * distAmt);
-    }
-
-    float process(float x)
-    {
-        double a, b;
-        osU.upsample(x, a, b);
-        const double ya = tick(a), yb = tick(b);
-        return (float)dc.process(osD.downsample(ya, yb));
-    }
-
-private:
-    double fsBase = 48000.0, fs2 = 96000.0;
-    double gain = 1.0, mix = 0.0, makeup = 0.5;
-    double aHp1 = 0.99, aHp2 = 0.9, aBw = 0.5, aTone = 0.5;
-    double hp1 = 0, hp2 = 0, hp1x = 0, hp2x = 0, lpBw = 0, lpTone = 0;
-    kh::Oversampler2x osU, osD;
-    kh::DcBlock dc;
-
-    double tick(double x)
-    {
-        // kaksi RC-haaraa: vahvistus nousee 60 Hz:n ja 1.5 kHz:n yläpuolella
-        hp1 = aHp1 * (hp1 + x - hp1x); hp1x = x;
-        hp2 = aHp2 * (hp2 + x - hp2x); hp2x = x;
-        double v = x + (gain - 1.0) * (0.35 * hp1 + 0.65 * hp2);
-        lpBw += aBw * (v - lpBw);                    // op-ampin kaistanleveys
-        // 1N914-pari: kova mutta ei täysin terävä polvi (~0.6 V)
-        const double u = lpBw / 0.6;
-        double c = 0.6 * u / std::pow(1.0 + std::pow(std::abs(u), 4.0), 0.25);
-        lpTone += aTone * (c - lpTone);
-        const double wet = lpTone * makeup * 0.7;
-        return x + (wet - x) * mix;
-    }
-};
-
-// ---------------------------------------------------------------------------
 class Engine
 {
 public:
@@ -146,12 +94,20 @@ public:
     {
         fs = sampleRate;
         kum.prepare(fs); vil.prepare(fs); kat.prepare(fs);
+        kat.setFlatHighs(true); // resonanssi ei laimene ylhäällä (Happo)
         reset();
+    }
+    void setTransport(double bpm_, double ppq_, bool playing_)
+    {
+        bpm = bpm_ > 1.0 ? bpm_ : 120.0;
+        if (playing_) ppq = ppq_; // muuten LFO jatkaa omaa kulkuaan
     }
     void reset()
     {
         kum.prepare(fs); vil.prepare(fs); kat.prepare(fs); rat.prepare(fs);
-        rat.set(p.dist, p.tone, p.distMix);
+        kat.setFlatHighs(true);
+        eq.prepare(fs); ph.prepare(fs); mb.prepare(fs);
+        applyFx();
         vil.setAcid(p.acid);
         held.fill(-1); nHeld = 0;
         gate = false; slideHeld = accentHeld = false;
@@ -162,13 +118,13 @@ public:
         smoothCut = p.cutoff;
         ctr = 0;
     }
-    static constexpr int latencySamples() { return kh::Oversampler2x::latency() + Rat::latency(); }
+    static constexpr int latencySamples() { return kh::Oversampler2x::latency() + Dist::latency(); }
 
     void setParams(const Params& np)
     {
         if (np.filterType != p.filterType) resetFilter(np.filterType);
         p = np;
-        rat.set(p.dist, p.tone, p.distMix);
+        applyFx();
         vil.setAcid(p.acid);
     }
 
@@ -267,6 +223,7 @@ public:
         const double kAccLvl = 1.0 - std::exp(-dt / 0.003);
 
         const long pendingMax = (long)(1.0 * fs);
+        const double dPpq = bpm / 60.0 / fs;
         for (int i = 0; i < n; ++i)
         {
             ++sinceOn;
@@ -314,6 +271,10 @@ public:
             y *= ampEnv * (0.75 + 0.75 * p.accent * accLevel);
 
             double out = rat.process((float)y);
+            out = eq.process(out);
+            out = ph.process(out, ppq);
+            out = mb.process(out);
+            ppq += dPpq;
             out *= vol;
             L[i] = R[i] = (float)out;
         }
@@ -325,8 +286,20 @@ private:
     kh::KumiankkaFilter kum;
     kh::VillapaitaFilter vil;
     kh::KatkarapuFilter kat;
-    Rat rat;
+    Dist rat;
+    Eq3 eq;
+    Phaser ph;
+    Multiband mb;
     Osc osc;
+    double bpm = 120.0, ppq = 0.0;
+
+    void applyFx()
+    {
+        rat.set(p.dist, p.tone, p.distMix, p.distType, p.bandFreq, p.bandFocus);
+        eq.set(p.eqLow, p.eqMid, p.eqHigh);
+        ph.set(p.phAmount, p.phRate, p.phFeedback);
+        mb.set(p.mbSquash, p.mbScream);
+    }
 
     std::array<int, 16> held {};
     int nHeld = 0;

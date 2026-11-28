@@ -15,7 +15,11 @@ namespace id
                           decay = "decay", accent = "accent", drive = "drive", acid = "acid", keyTrack = "keyTrack";
     inline constexpr auto ampDecay = "ampDecay", slideTime = "slideTime";
     inline constexpr auto slideKey = "slideKey", accentKey = "accentKey", accentVel = "accentVel";
-    inline constexpr auto dist = "dist", tone = "tone", distMix = "distMix";
+    inline constexpr auto dist = "dist", tone = "tone", distMix = "distMix", distType = "distType";
+    inline constexpr auto bandFreq = "bandFreq", bandFocus = "bandFocus";
+    inline constexpr auto eqLow = "eqLow", eqMid = "eqMid", eqHigh = "eqHigh";
+    inline constexpr auto phAmount = "phAmount", phRate = "phRate", phFeedback = "phFeedback";
+    inline constexpr auto mbSquash = "mbSquash", mbScream = "mbScream";
     inline constexpr auto volume = "volume";
 }
 
@@ -23,6 +27,17 @@ namespace id
 inline const juce::StringArray& filterTypeNames()
 {
     static const juce::StringArray n { "Kumiankka (303)", "Villapaita", "Katkarapu LP", "Katkarapu BP", "Katkarapu HP" };
+    return n;
+}
+
+inline const juce::StringArray& distTypeNames()
+{
+    static const juce::StringArray n { "RAT", "Overdrive (TS)", "Fuzz (Muff)", "Taittaja", "Bittimurska" };
+    return n;
+}
+inline const juce::StringArray& phaserRateNames()
+{
+    static const juce::StringArray n { "4 tahtia", "2 tahtia", "1 tahti", "1/2", "1/4", "1/8", "1/16" };
     return n;
 }
 
@@ -63,7 +78,15 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     // SUODIN
     v.push_back (std::make_unique<AudioParameterChoice> (ParameterID { id::filterType, 1 }, u8 ("Suodin"),
                                                          filterTypeNames(), 0));
-    fl (id::cutoff, "Cutoff", skewed (30.0f, 8000.0f, 500.0f), 400.0f, "Hz",
+    // logaritminen: jokainen oktaavi vie yhtä paljon nupin liikettä (60 Hz .. 5 kHz,
+    // keskellä ~550 Hz). Env Mod ja aksentti voivat viedä tämän yli.
+    auto logRange = [] (float lo, float hi)
+    {
+        return NormalisableRange<float> (lo, hi,
+            [] (float a, float b, float x) { return a * std::pow (b / a, x); },
+            [] (float a, float b, float v) { return std::log (v / a) / std::log (b / a); });
+    };
+    fl (id::cutoff, "Cutoff", logRange (60.0f, 5000.0f), 400.0f, "Hz",
         [] (float x, int) { return x < 1000.0f ? String (roundToInt (x)) + " Hz" : String (x / 1000.0f, 2) + " kHz"; });
     fl (id::reso, "Resonanssi", { 0.0f, 1.0f }, 0.75f, "", pct);
     fl (id::envMod, "Env Mod", { 0.0f, 1.0f }, 0.55f, "", pct);
@@ -89,6 +112,28 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     fl (id::dist, "Särö", { 0.0f, 1.0f }, 0.55f, "", pct);
     fl (id::tone, "Sävy", { 0.0f, 1.0f }, 0.55f, "", pct);
     fl (id::distMix, "Särö-mix", { 0.0f, 1.0f }, 0.0f, "", pct);
+    v.push_back (std::make_unique<AudioParameterChoice> (ParameterID { id::distType, 1 }, u8 ("Särötyyppi"),
+                                                         distTypeNames(), 0));
+    auto hz = [] (float x, int) { return x < 1000.0f ? String (roundToInt (x)) + " Hz" : String (x / 1000.0f, 2) + " kHz"; };
+    fl (id::bandFreq, "Kaista", logRange (200.0f, 2000.0f), 600.0f, "Hz", hz);
+    fl (id::bandFocus, "Fokus", { 0.0f, 1.0f }, 0.0f, "", pct);
+
+    // EQ
+    auto db = [] (float x, int) { return (x > 0.05f ? "+" : "") + String (x, 1) + " dB"; };
+    fl (id::eqLow, "Basso", { -12.0f, 12.0f }, 0.0f, "dB", db);
+    fl (id::eqMid, "Keski", { -12.0f, 12.0f }, 0.0f, "dB", db);
+    fl (id::eqHigh, "Kirkkaus", { -12.0f, 12.0f }, 0.0f, "dB", db);
+
+    // PHASER
+    fl (id::phAmount, "Phaser-määrä", { 0.0f, 1.0f }, 0.0f, "", pct);
+    v.push_back (std::make_unique<AudioParameterChoice> (ParameterID { id::phRate, 1 }, u8 ("Phaser-nopeus"),
+                                                         phaserRateNames(), 2));
+    fl (id::phFeedback, "Phaser-feedback", { 0.0f, 0.95f }, 0.4f, "", pct);
+
+    // PURISTUS (multiband)
+    fl (id::mbSquash, "Puristus", { 0.0f, 1.0f }, 0.0f, "", pct);
+    fl (id::mbScream, "Kiljunta", { -1.0f, 1.0f }, 0.0f, "", [] (float x, int) {
+        return std::abs (x) < 0.02f ? String ("0") : (x > 0 ? "+" : "") + String (roundToInt (x * 100.0f)); });
 
     fl (id::volume, "Voimakkuus", { -36.0f, 6.0f }, 0.0f, "dB", [] (float x, int) { return String (x, 1) + " dB"; });
     return { v.begin(), v.end() };
@@ -118,6 +163,23 @@ inline const std::vector<Preset>& factoryPresets()
         { "Drone-ulina", { { id::filterType, 1.0f }, { id::acid, 0.0f }, { id::reso, 0.8f }, { id::envMod, 0.0f },
                            { id::ampDecay, 10.0f }, { id::sub, 0.6f }, { id::cutoff, 700.0f }, { id::dist, 0.4f },
                            { id::tone, 0.3f }, { id::distMix, 0.5f }, { id::volume, -9.0f } } },
+        { "Kiljuva rapu", { { id::filterType, 2.0f }, { id::cutoff, 700.0f }, { id::reso, 0.89f }, { id::envMod, 0.45f },
+                            { id::accent, 0.7f }, { id::drive, 0.5f }, { id::dist, 0.85f }, { id::tone, 0.7f }, { id::distMix, 0.8f },
+                            { id::bandFreq, 600.0f }, { id::bandFocus, 0.6f }, { id::mbSquash, 0.45f }, { id::mbScream, 0.6f }, { id::volume, -3.0f } } },
+        { "Goa-phaser", { { id::reso, 0.85f }, { id::cutoff, 350.0f }, { id::envMod, 0.6f }, { id::dist, 0.6f }, { id::tone, 0.5f },
+                          { id::distMix, 1.0f }, { id::phAmount, 0.8f }, { id::phRate, 1.0f }, { id::phFeedback, 0.6f },
+                          { id::mbSquash, 0.3f } } },
+        { "TS-kirskuja", { { id::reso, 0.88f }, { id::cutoff, 300.0f }, { id::envMod, 0.65f }, { id::distType, 1.0f },
+                           { id::dist, 0.8f }, { id::tone, 0.6f }, { id::distMix, 1.0f }, { id::bandFreq, 700.0f },
+                           { id::bandFocus, 0.5f }, { id::volume, -8.0f } } },
+        { "Fuzz-happo", { { id::reso, 0.8f }, { id::cutoff, 280.0f }, { id::distType, 2.0f }, { id::dist, 0.6f }, { id::tone, 0.4f },
+                          { id::distMix, 1.0f }, { id::eqLow, 3.0f }, { id::mbSquash, 0.3f } } },
+        { "Taittohappo", { { id::reso, 0.8f }, { id::cutoff, 320.0f }, { id::distType, 3.0f }, { id::dist, 0.5f }, { id::tone, 0.6f },
+                           { id::distMix, 0.8f }, { id::phAmount, 0.4f }, { id::phRate, 3.0f } } },
+        { "Bittihappo", { { id::reso, 0.85f }, { id::cutoff, 300.0f }, { id::distType, 4.0f }, { id::dist, 0.6f }, { id::tone, 0.7f },
+                          { id::distMix, 0.7f }, { id::eqHigh, -3.0f } } },
+        { "OTT-happo", { { id::reso, 0.85f }, { id::cutoff, 300.0f }, { id::dist, 0.7f }, { id::tone, 0.5f }, { id::distMix, 1.0f },
+                         { id::bandFocus, 0.4f }, { id::mbSquash, 0.9f }, { id::mbScream, 0.5f } } },
     };
     return p;
 }

@@ -123,6 +123,9 @@ public:
     void setCutoff(double hz)    { cutoff = hz;  updateCoeffs(); }
     void setResonance(double r)  { res = std::clamp(r, 0.0, 1.0); updateCoeffs(); }
     void setDrive(double d)      { drive = std::clamp(d, 0.0, 1.0); updateCoeffs(); }
+    // Happo: resonanssi pysyy täytenä keskialueen yläpuolella (oletus: kellokäyrä,
+    // joka laimenee ylhäällä). Muuttaa vain kellon yläpuolta, alapää ennallaan.
+    void setFlatHighs(bool f)    { flatHighs = f; updateCoeffs(); }
     void set(double hz, double r, double d)
     {
         cutoff = hz; res = std::clamp(r, 0.0, 1.0); drive = std::clamp(d, 0.0, 1.0);
@@ -148,7 +151,7 @@ public:
     }
 
 private:
-    bool os = true;
+    bool os = true, flatHighs = false;
     double fs2 = 96000.0, cutoff = 1000.0, res = 0.3, drive = 0.2;
     double g = 0.0, k = 2.0, lim = 3.0, fold = 0.0, bias = 0.0, inGain = 1.0, outComp = 1.0;
     double s1 = 0.0, s2 = 0.0;
@@ -165,7 +168,7 @@ private:
         // edges keep 80 % so the filter still sings at both ends).
         // (Kulmahiomakone 26.11.2026: wider bell, stronger self-oscillation.)
         const double oct = std::log2(fc / 900.0);
-        const double voice = 0.8 + 0.2 * std::exp(-(oct * oct) / (2.0 * 2.0 * 2.0));
+        const double voice = (flatHighs && oct > 0.0) ? 1.0 : 0.8 + 0.2 * std::exp(-(oct * oct) / (2.0 * 2.0 * 2.0));
         const double r = res * voice;
         k = std::max(-0.2, 2.0 * (1.0 - 1.1 * r)); // k = 1/Q; <0 = self-osc
 
