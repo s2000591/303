@@ -10,11 +10,12 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include "filtteri/KhFilters.h"
-#include "Fx.h"
+#include "KhFilters.h"
+#include "Fx.h"   // kirjasto: kfx-efektit
 
 namespace hp
 {
+using namespace kfx; // Dist, Eq3, Phaser, Multiband … kirjastosta
 constexpr double kPi = 3.14159265358979323846;
 
 enum FilterType { fKumiankka = 0, fVillapaita, fKatkarapuLP, fKatkarapuBP, fKatkarapuHP, fCount };

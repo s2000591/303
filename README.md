@@ -4,7 +4,7 @@ Pieni 303-tyyppinen bassosyntikka (VST3 + Standalone, Windows) omiin bassolinjoi
 Yksi ääni, ei sekvensseriä: linjat soitetaan DAW:sta, ja 303:n slide- ja aksenttiliput
 annetaan varatuilla MIDI-nuoteilla.
 
-Suotimet tulevat [filtteri](https://github.com/s2000591/filtteri)-reposta (`Source/filtteri/KhFilters.h`, kopio).
+Suotimet, efektit ja turvaketju tulevat [kirjasto](https://github.com/s2000591/kirjasto)-reposta (submodule `lib/kirjasto`). Kloonaa `git clone --recursive`.
 
 ## Ääniketju
 
@@ -24,7 +24,7 @@ Oskillaattori (saha ↔ kantti + −1 okt sub) → suodin → VCA → säröä a
 
 **Drive** tarkoittaa suotimesta riippuen eri asiaa: Kumiankassa diodien kuumuutta, Villapaidassa tulovahvistusta ja Katkarapussa sisäistä säröä/taittumista. Drive on herkkä, ja sopiva kohta riippuu muista säätimistä. Esimerkiksi Katkarapu kovalla säröllä ja resonanssilla toimii parhaiten noin 30–70 %:ssa.
 
-**Katkaravun resonanssi** pysyy Happossa täytenä myös korkeilla cutoffeilla. filtteri-repon versiossa resonanssi laimenee 900 Hz:n yläpuolella, jolloin Env Modin ja aksenttien ylös viemä cutoff lakkasi kiljumasta.
+**Katkaravun resonanssi** pysyy Happossa täytenä myös korkeilla cutoffeilla. Kirjaston oletuksessa (`setFlatHighs(false)`) resonanssi laimenee 900 Hz:n yläpuolella, jolloin Env Modin ja aksenttien ylös viemä cutoff lakkasi kiljumasta.
 
 ## Slide ja aksentti (303-liput)
 

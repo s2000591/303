@@ -33,6 +33,7 @@ juce_add_plugin(Happo
 target_sources(Happo PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp)
+target_include_directories(Happo PRIVATE lib/kirjasto/include)
 
 target_compile_definitions(Happo PUBLIC
     KH_VERSION="${PROJECT_VERSION}"
@@ -56,7 +57,7 @@ if(HP_BUILD_TESTS)
         tests/RenderTest.cpp
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp)
-    target_include_directories(RenderTest PRIVATE Source)
+    target_include_directories(RenderTest PRIVATE Source lib/kirjasto/include)
     target_compile_definitions(RenderTest PRIVATE
         JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 HP_NO_PLUGIN_ENTRY=1 KH_VERSION="${PROJECT_VERSION}")
     target_link_libraries(RenderTest PRIVATE

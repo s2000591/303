@@ -1,6 +1,6 @@
 // Tasomittaus: acid-kuvio eri särötyypeillä, phaserilla ja multibandilla (ei JUCEa).
-//   g++ -O2 -std=c++17 tools/fxlevels.cpp -o fxlevels && ./fxlevels [wav-kansio]
-#include "../Source/Engine.h"
+//   g++ -O2 -std=c++17 -Ilib/kirjasto/include tools/fxlevels.cpp -o fxlevels && ./fxlevels [wav-kansio]
+#include "../Source/Engine.h"  // käännä: -Ilib/kirjasto/include
 #include <cstdio>
 #include <cstdint>
 #include <string>
