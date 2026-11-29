@@ -15,7 +15,7 @@ Oskillaattori (saha ↔ kantti + −1 okt sub) → suodin → VCA → säröä a
 | Oskillaattori | Aalto, Sub, Viritys | Aalto liukuu sahasta kanttiin. Sub ja liukuva aalto ovat lisäyksiä 303:een verrattuna |
 | Suodin | Tyyppi, Cutoff, Reso, Env Mod, Decay, Aksentti, Drive, Happo, Seuranta | Tyypit: **Kumiankka** (303-tyyppinen diodiporras), **Villapaita** (Happo = acid-tila, 0 = Pas-Isel, 1 = 303-henkinen), **Katkarapu** LP/BP/HP. Cutoff on logaritminen, 60 Hz – 5 kHz, eli keskellä noin 550 Hz |
 | VCA & slide | VCA-decay (max = ∞, ei vaimene), Slide-aika | 303:ssa molemmat olivat kiinteitä |
-| Särö | Tyyppi, Särö, Sävy, Mix | Mix 0 = ei säröä. Tyypit: **RAT** (op-ampin kaistanrajoitus, kova diodileikkaus), **Overdrive** (Tube Screamer: vain 720 Hz:n yläpuoli säröytyy, basso pysyy puhtaana), **Fuzz** (Big Muff: kaksi leikkausastetta ja keskikuoppa), **Taittaja** (aaltotaittaja), **Bittimurska** (näytetaajuus ja bitit alas, aliasointi tarkoituksellista). Kaikki 2× ylinäytteistettyinä |
+| Särö | Tyyppi, Särö, Sävy, Mix | Mix 0 = ei säröä. Tyypit: **RAT** (op-ampin kaistanrajoitus, kova diodileikkaus), **Overdrive** (Tube Screamer: vain 720 Hz:n yläpuoli säröytyy, basso pysyy puhtaana), **Fuzz** (Big Muff: kaksi leikkausastetta ja keskikuoppa), **Taittaja** (aaltotaittaja), **Bittimurska** (näytetaajuus ja bitit alas, aliasointi tarkoituksellista) sekä pedaalimallit kytkentöjen mukaan: **TS808**, **Big Muff**, **DS-1**, **Distortion+**, **Fuzz Face** (Sävy = bias: alhaalla ääni pätkii), **Octavia** (oktaavi ylös + fuzz), **HM-2** (moottorisaha: Sävy nostaa bassoa ja yläkeskiä) ja **Klon** (puhdas sekoittuu säröön). Kaikki 2× ylinäytteistettyinä, mallien kuvaus [kirjastossa](https://github.com/s2000591/kirjasto#pedaalimallit-kfxdist) |
 | Särön kaista | Kaista, Fokus | Fokus 0 = koko signaali säröön. Ylöspäin yhä enemmän pelkkä Kaista (200 Hz – 2 kHz) menee korostettuna säröön, ja loppu kulkee puhtaana rinnalla. Basso pysyy tiukkana, keskialue kirkuu. Acidille hyvä alue on noin 400–800 Hz |
 | EQ | Basso, Keski, Kirkkaus | ±12 dB: low shelf 120 Hz, keski 800 Hz, high shelf 3,5 kHz |
 | Phaser | Määrä, Nopeus, Feedback | 6 vaihetta, pyyhkäisy 200 Hz – 4 kHz. Nopeus on tahdistettu tempoon (4 tahtia … 1/16), ja pyyhkäisy alkaa alhaalta tahdin alussa. Määrä 0 = pois |
@@ -72,6 +72,14 @@ FL Studiossa (keski-C = C5) sama nuotti 12 näkyy nimellä C0.
 | 14 | Taittohappo | `samples/p14_taittohappo.mp3` |
 | 15 | Bittihappo | `samples/p15_bittihappo.mp3` |
 | 16 | OTT-happo | `samples/p16_ott_happo.mp3` |
+| 17 | Octavia-kirkuna | `samples/p17_octavia_kirkuna.mp3` |
+| 18 | Moottorisaha | `samples/p18_moottorisaha.mp3` |
+| 19 | Pätkivä Fuzz Face | `samples/p19_patkiva_fuzz_face.mp3` |
+| 20 | Muff-seinä | `samples/p20_muff_seina.mp3` |
+| 21 | TS808-happo | `samples/p21_ts808_happo.mp3` |
+| 22 | Klon-ärjy | `samples/p22_klon_arjy.mp3` |
+| 23 | DS-1-happo | `samples/p23_ds1_happo.mp3` |
+| 24 | Distortion+-happo | `samples/p24_distortion_plus_happo.mp3` |
 
 Näytteet on renderöity testiohjelmalla oikean prosessorin läpi (138 BPM, kuviossa slide- ja aksenttinuotit).
 Presetin vaihto ei muuta slide-/aksenttinuotteja eikä velocity-rajaa.

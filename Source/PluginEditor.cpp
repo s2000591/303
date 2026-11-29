@@ -156,7 +156,12 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
     distAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, hp::id::distType, distBox);
     distBox.setTooltip (hp::u8 ("RAT = 303:n klassikko. Overdrive = Tube Screamer: basso pysyy puhtaana, keskiä ajetaan. "
                                 "Fuzz = Big Muff: paksu ja kuoppainen. Taittaja = aaltotaittaja: metallinen, yläsävelet taittuvat. "
-                                "Bittimurska = näytetaajuus ja bitit alas (aliasointi on tarkoituksellista)."));
+                                "Bittimurska = näytetaajuus ja bitit alas (aliasointi on tarkoituksellista). "
+                                "Pedaalimallit: TS808 = Tube Screamer kytkennän mukaan (basso puhtaana, pehmeä). "
+                                "Big Muff = kaksi fuzz-astetta ja syvä keskikuoppa. DS-1 = kirkas ja kova. "
+                                "Distortion+ = raaka germaniumsärö. Fuzz Face = Sävy toimii biaksena: alhaalla ääni pätkii. "
+                                "Octavia = oktaavi ylös + fuzz. HM-2 = moottorisaha, Sävy nostaa bassoa ja yläkeskiä. "
+                                "Klon = puhdas sekoittuu säröön, basso säilyy."));
     addAndMakeVisible (distBox);
 
     auto tip = [this] (const char* pid, const char* t) { byId[pid]->slider.setTooltip (hp::u8 (t)); };

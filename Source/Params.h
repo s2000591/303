@@ -32,7 +32,8 @@ inline const juce::StringArray& filterTypeNames()
 
 inline const juce::StringArray& distTypeNames()
 {
-    static const juce::StringArray n { "RAT", "Overdrive (TS)", "Fuzz (Muff)", "Taittaja", "Bittimurska" };
+    static const juce::StringArray n { "RAT", "Overdrive (TS)", "Fuzz (Muff)", "Taittaja", "Bittimurska",
+                                       "TS808", "Big Muff", "DS-1", "Distortion+", "Fuzz Face", "Octavia", "HM-2", "Klon" };
     return n;
 }
 inline const juce::StringArray& phaserRateNames()
@@ -180,6 +181,23 @@ inline const std::vector<Preset>& factoryPresets()
                           { id::distMix, 0.7f }, { id::eqHigh, -3.0f } } },
         { "OTT-happo", { { id::reso, 0.85f }, { id::cutoff, 300.0f }, { id::dist, 0.7f }, { id::tone, 0.5f }, { id::distMix, 1.0f },
                          { id::bandFocus, 0.4f }, { id::mbSquash, 0.9f }, { id::mbScream, 0.5f } } },
+        // pedaalimallit (kirjaston kfx::Dist)
+        { "Octavia-kirkuna", { { id::reso, 0.85f }, { id::cutoff, 320.0f }, { id::envMod, 0.6f }, { id::distType, 10.0f },
+                               { id::dist, 0.6f }, { id::tone, 0.6f }, { id::distMix, 0.9f }, { id::mbSquash, 0.3f } } },
+        { "Moottorisaha", { { id::reso, 0.75f }, { id::cutoff, 260.0f }, { id::envMod, 0.55f }, { id::distType, 11.0f },
+                            { id::dist, 0.8f }, { id::tone, 0.9f }, { id::distMix, 1.0f }, { id::volume, -6.0f } } },
+        { "Pätkivä Fuzz Face", { { id::reso, 0.8f }, { id::cutoff, 300.0f }, { id::envMod, 0.6f }, { id::distType, 9.0f },
+                                 { id::dist, 0.7f }, { id::tone, 0.15f }, { id::distMix, 1.0f }, { id::ampDecay, 0.5f }, { id::volume, 5.0f } } },
+        { "Muff-seinä", { { id::reso, 0.7f }, { id::cutoff, 400.0f }, { id::envMod, 0.5f }, { id::sub, 0.3f }, { id::distType, 6.0f },
+                          { id::dist, 0.7f }, { id::tone, 0.35f }, { id::distMix, 1.0f }, { id::eqLow, 2.0f }, { id::volume, -4.0f } } },
+        { "TS808-happo", { { id::reso, 0.88f }, { id::cutoff, 300.0f }, { id::envMod, 0.65f }, { id::distType, 5.0f },
+                           { id::dist, 0.7f }, { id::tone, 0.6f }, { id::distMix, 1.0f }, { id::volume, -3.0f } } },
+        { "Klon-ärjy", { { id::filterType, 1.0f }, { id::acid, 1.0f }, { id::reso, 0.8f }, { id::distType, 12.0f },
+                         { id::dist, 0.5f }, { id::tone, 0.5f }, { id::distMix, 1.0f } } },
+        { "DS-1-happo", { { id::reso, 0.85f }, { id::cutoff, 330.0f }, { id::envMod, 0.6f }, { id::distType, 7.0f },
+                          { id::dist, 0.6f }, { id::tone, 0.55f }, { id::distMix, 1.0f }, { id::volume, -3.0f } } },
+        { "Distortion+-happo", { { id::reso, 0.85f }, { id::cutoff, 300.0f }, { id::envMod, 0.6f }, { id::distType, 8.0f },
+                                 { id::dist, 0.75f }, { id::tone, 0.5f }, { id::distMix, 1.0f } } },
     };
     return p;
 }
