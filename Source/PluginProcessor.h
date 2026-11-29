@@ -40,6 +40,7 @@ public:
     // Audiosäie vain kirjaa nuotin, käyttöliittymä asettaa parametrin.
     std::atomic<int> learnWhich { 0 };
     std::atomic<int> learnedNote { -1 };
+    std::atomic<bool> ledGate { false }, ledSlide { false }, ledAccent { false };   // LEDit (äänisäie kirjoittaa)
 
 private:
     hp::Params readParams() const;

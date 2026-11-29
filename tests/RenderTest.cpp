@@ -205,6 +205,25 @@ int main (int argc, char** argv)
         File f = dir.getChildFile ("editor.png");
         f.deleteFile();
         if (auto os = f.createOutputStream()) PNGImageFormat().writeImageToStream (img, *os);
+
+        // LEDit päällä
+        proc.ledSlide.store (true); proc.ledAccent.store (true);
+        if (auto* he = dynamic_cast<HappoEditor*> (ed.get())) he->pollNow();
+        auto img2 = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+        File f2 = dir.getChildFile ("editor_ledit.png");
+        f2.deleteFile();
+        if (auto os = f2.createOutputStream()) PNGImageFormat().writeImageToStream (img2, *os);
+
+        // tooltip
+        HappoLook look;
+        const String tip = hp::u8 ("RAT = 303:n klassikko. Overdrive = Tube Screamer: basso pysyy puhtaana, keskiä ajetaan. "
+                                   "Fuzz Face = Sävy toimii biaksena: alhaalla ääni pätkii.");
+        auto tb = look.getTooltipBounds (tip, { 100, 100 }, { 0, 0, 1200, 800 });
+        Image ti (Image::ARGB, tb.getWidth(), tb.getHeight(), true);
+        { Graphics g (ti); look.drawTooltip (g, tip, tb.getWidth(), tb.getHeight()); }
+        File f3 = dir.getChildFile ("tooltip.png");
+        f3.deleteFile();
+        if (auto os = f3.createOutputStream()) PNGImageFormat().writeImageToStream (ti, *os);
     }
 
     std::printf (failures == 0 ? "KAIKKI OK\n" : "%d VIRHETTÄ\n", failures);

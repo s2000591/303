@@ -105,6 +105,9 @@ void HappoProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     }
     if (cursor < total)
         engine.render (L + cursor, R + cursor, total - cursor);
+    ledGate.store (engine.gateLed());
+    ledSlide.store (engine.slideLed());
+    ledAccent.store (engine.accentLed());
 
     // kuulon turvaketju: aina viimeisenä, ei ohitusta
     safety.process (L, R, total);

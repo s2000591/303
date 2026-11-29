@@ -281,6 +281,11 @@ public:
         }
     }
 
+    // käyttöliittymän LEDeille
+    bool gateLed() const   { return gate; }
+    bool slideLed() const  { return gate && (slideHeld || slideLatch || pendingSlide || sliding); }
+    bool accentLed() const { return gate && accentOn; }
+
 private:
     double fs = 48000.0;
     Params p;

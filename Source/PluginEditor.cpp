@@ -11,6 +11,9 @@ const Colour bg (0xff1b1c1f), panel (0xff26282d), edge (0xff3a3d44), ink (0xffe8
 // ---------------------------------------------------------------------------
 HappoLook::HappoLook()
 {
+    setColour (TooltipWindow::backgroundColourId, Colour (0xf0101114));
+    setColour (TooltipWindow::textColourId, ink);
+    setColour (TooltipWindow::outlineColourId, yel.withAlpha (0.6f));
     setColour (Slider::textBoxTextColourId, ink);
     setColour (Slider::textBoxOutlineColourId, Colours::transparentBlack);
     setColour (Slider::textBoxBackgroundColourId, Colours::transparentBlack);
@@ -198,7 +201,7 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
 
     updateEnablement();
     setSize (980, 690);
-    startTimerHz (20);
+    startTimerHz (30);
 }
 
 HappoEditor::~HappoEditor()
@@ -239,6 +242,16 @@ void HappoEditor::updateEnablement()
 
 void HappoEditor::timerCallback()
 {
+    auto upd = [this] (Led& l, bool now)
+    {
+        const bool was = l.lit;
+        if (now) l.hold = 3; else if (l.hold > 0) --l.hold;
+        l.lit = now || l.hold > 0;
+        if (l.lit != was) repaint (l.r.expanded (30, 4));
+    };
+    upd (slideLed, proc.ledSlide.load());
+    upd (accentLed, proc.ledAccent.load());
+
     const int n = proc.learnedNote.load();
     const int which = proc.learnWhich.load();
     if (n >= 0 && which != 0)
@@ -255,6 +268,34 @@ void HappoEditor::timerCallback()
 void HappoEditor::paint (Graphics& g)
 {
     g.fillAll (bg);
+}
+
+void HappoEditor::paintOverChildren (Graphics& g)
+{
+    drawLed (g, slideLed, "SLIDE");
+    drawLed (g, accentLed, "AKS.");
+}
+
+void HappoEditor::drawLed (Graphics& g, const Led& l, const String& text)
+{
+    if (l.r.isEmpty()) return;
+    const auto c = l.r.toFloat();
+    const auto dot = c.withSizeKeepingCentre (22.0f, 22.0f).withY (c.getY() - 2.0f);
+    if (l.lit)
+    {
+        g.setColour (l.on.withAlpha (0.25f));
+        g.fillEllipse (dot.expanded (6.0f));
+        g.setColour (l.on);
+    }
+    else
+        g.setColour (l.on.darker (2.6f));
+    g.fillEllipse (dot);
+    g.setColour (Colours::black.withAlpha (0.6f));
+    g.drawEllipse (dot, 1.2f);
+    if (l.lit) { g.setColour (Colours::white.withAlpha (0.55f)); g.fillEllipse (dot.reduced (6.5f).translated (-2.5f, -2.5f)); }
+    g.setColour (l.lit ? l.on : Colours::grey);
+    g.setFont (FontOptions (10.5f, Font::bold));
+    g.drawText (text, c.withTrimmedTop (21.0f).toNearestInt(), Justification::centredTop);
 }
 
 void HappoEditor::placeRow (Rectangle<int> area, std::initializer_list<Knob*> ks)
@@ -316,6 +357,8 @@ void HappoEditor::resized()
             k->label.setBounds (r.removeFromTop (18));
             if (learn != nullptr) learn->setBounds (r.removeFromRight (50).reduced (2, 1));
             k->slider.setBounds (r.removeFromLeft (180));
+            if (learn == &learnSlide) slideLed.r = r.withTrimmedTop (-14).withHeight (34);
+            if (learn == &learnAccent) accentLed.r = r.withTrimmedTop (-14).withHeight (34);
             fl.removeFromTop (4);
         };
         line (byId[slideKey], &learnSlide);
