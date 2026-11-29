@@ -12,13 +12,18 @@
 #include <cmath>
 #include "KhFilters.h"
 #include "Fx.h"   // kirjasto: kfx-efektit
+#include "Classics.h" // kirjasto: klassikkosuotimet
+
 
 namespace hp
 {
 using namespace kfx; // Dist, Eq3, Phaser, Multiband … kirjastosta
 constexpr double kPi = 3.14159265358979323846;
 
-enum FilterType { fKumiankka = 0, fVillapaita, fKatkarapuLP, fKatkarapuBP, fKatkarapuHP, fCount };
+// uudet tyypit aina loppuun (tallennetut presetit viittaavat numeroon)
+enum FilterType { fKumiankka = 0, fVillapaita, fKatkarapuLP, fKatkarapuBP, fKatkarapuHP,
+                  fMoog, fSem, fMs20, fIr3109, fPolivoks, fWasp, fSteiner, fVcs3, fZPlane, fSerge, fCount };
+inline bool isClassic (int t) { return t >= fMoog && t < fCount; }
 
 struct Params
 {
@@ -32,7 +37,7 @@ struct Params
     float decay = 0.5f;      // s (normaali nuotti)
     float accent = 0.6f;
     float drive = 0.0f;      // suotimen drive / Villapaidan tulovahvistus
-    float acid = 1.0f;       // Villapaidan Happo
+    float acid = 1.0f;       // Luonne: Villapaidan Happo, SEM:n LP-lovi-HP, Z-planen morph
     float keyTrack = 0.0f;
     float ampDecay = 3.0f;   // s, >= 9.9 = ei vaimene
     float slideTime = 0.06f; // s
@@ -96,6 +101,8 @@ public:
         fs = sampleRate;
         kum.prepare(fs); vil.prepare(fs); kat.prepare(fs);
         kat.setFlatHighs(true); // resonanssi ei laimene ylhäällä (Happo)
+        cls.prepare(fs, 303);
+        if (isClassic(p.filterType)) cls.setType(p.filterType - fMoog);
         reset();
     }
     void setTransport(double bpm_, double ppq_, bool playing_)
@@ -107,6 +114,7 @@ public:
     {
         kum.prepare(fs); vil.prepare(fs); kat.prepare(fs); rat.prepare(fs);
         kat.setFlatHighs(true);
+        cls.reset();
         eq.prepare(fs); ph.prepare(fs); mb.prepare(fs);
         applyFx();
         vil.setAcid(p.acid);
@@ -292,6 +300,9 @@ private:
     kh::KumiankkaFilter kum;
     kh::VillapaitaFilter vil;
     kh::KatkarapuFilter kat;
+    // klassikkojen tasot Kumiankan tasolle (mitattu acid-linjalla, reso 0.85)
+    static constexpr double classicGain[10] = { 0.88, 0.35, 0.36, 0.82, 0.35, 0.34, 0.335, 1.9, 0.32, 3.6 };
+    kh::ClassicFilter cls;   // Moog, SEM, MS-20, IR3109, Polivoks, Wasp, Steiner-Parker, VCS3, Z-plane, Serge
     Dist rat;
     Eq3 eq;
     Phaser ph;
@@ -348,6 +359,7 @@ private:
     {
         if (type == fKumiankka) kum.reset();
         else if (type == fVillapaita) vil.reset();
+        else if (isClassic(type)) { cls.setType(type - fMoog); cls.reset(); }
         else kat.reset();
     }
 
@@ -357,7 +369,11 @@ private:
         {
             case fKumiankka:  kum.set(c, p.reso, p.drive); break;
             case fVillapaita: vil.set(c, p.reso, 0.35 + 0.65 * p.drive); break;
-            default:          kat.set(c, p.reso, p.drive); break;
+            case fKatkarapuLP: case fKatkarapuBP: case fKatkarapuHP: kat.set(c, p.reso, p.drive); break;
+            default:
+                // Serge BP-tilassa, muut LP; Luonne = SEM:n LP-lovi-HP ja Z-planen morph
+                cls.set(c, p.filterType == fSerge ? 0.7 * p.reso : p.reso, p.drive, 0, p.filterType == fSem ? 1.0 - p.acid : p.acid, 0.5);
+                break;
         }
     }
 
@@ -370,7 +386,8 @@ private:
             case fVillapaita:  return 1.3 * vil.process(x);
             case fKatkarapuLP: return 3.0 * kat.process(x).lp;
             case fKatkarapuBP: return 5.0 * kat.process(x).bp;
-            default:           return 5.0 * kat.process(x).hp;
+            case fKatkarapuHP: return 5.0 * kat.process(x).hp;
+            default:           return classicGain[p.filterType - fMoog] * cls.process(x);
         }
     }
 };

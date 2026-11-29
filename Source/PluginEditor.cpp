@@ -119,6 +119,11 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
     addAndMakeVisible (presetBox);
 
     filterBox.addItemList (hp::filterTypeNames(), 1);
+    filterBox.setTooltip (hp::u8 ("Kumiankka = 303:n diodiporras. Villapaita = Pas-Isel. Katkarapu = Shrimpy. "
+                                  "Moog = transistoriporras, lämmin, basso ohenee resolla. SEM = pehmeä, LP-lovi-HP Luonne-nupilla. "
+                                  "MS-20 = kirkuu ja raapii. IR3109 = Junon silkkinen porras. Polivoks = rämisevä neuvostosuodin. "
+                                  "Wasp = hapan CMOS-surina. Steiner-Parker = aggressiivinen kirkuja. VCS3 = ohut, huojuva diodiporras. "
+                                  "Z-plane = vokaalimorph Luonne-nupilla. Serge = kapea, soiva kaistanpäästö."));
     filterAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, hp::id::filterType, filterBox);
     filterBox.onChange = [this] { updateEnablement(); };
     addAndMakeVisible (filterBox);
@@ -181,7 +186,8 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
     tip (mbSquash, "Kolmen kaistan kompressori (150 Hz / 2.5 kHz). Alussa vain liimaa (alaspäin), puolivälistä OTT-tyyppinen: myös hiljaiset hännät nousevat. 0 = pois.");
     tip (mbScream, "Keski- ja yläkaista: − = resonanssipiikit painetaan alas, + = vain ylöspäin, jolloin kirkuna ja hännät tulevat esiin.");
 
-    byId[hp::id::acid]->slider.setTooltip (hp::u8 ("Vain Villapaidalle: 0 = Pas-Isel, 1 = 303-henkinen"));
+    byId[hp::id::acid]->slider.setTooltip (hp::u8 ("Luonne-nuppi. Villapaita: 0 = Pas-Isel, 1 = 303-henkinen. SEM: 1 = LP, puolivälissä lovi, 0 = HP. "
+                                                    "Z-plane: morph vokaalista A vokaaliin U. Muilla suotimilla ei käytössä."));
 
     auto setupLearn = [this] (TextButton& b, int which)
     {
@@ -236,8 +242,11 @@ HappoEditor::Knob& HappoEditor::knob (const char* pid, const String& name, Slide
 void HappoEditor::updateEnablement()
 {
     const int ft = filterBox.getSelectedItemIndex();
-    byId[hp::id::acid]->slider.setEnabled (ft == hp::fVillapaita);
-    byId[hp::id::acid]->label.setAlpha (ft == hp::fVillapaita ? 1.0f : 0.4f);
+    // Luonne-nuppi: Villapaidan Happo, SEM:n LP-lovi-HP, Z-planen morph
+    const bool on = ft == hp::fVillapaita || ft == hp::fSem || ft == hp::fZPlane;
+    byId[hp::id::acid]->slider.setEnabled (on);
+    byId[hp::id::acid]->label.setAlpha (on ? 1.0f : 0.4f);
+    byId[hp::id::acid]->label.setText (ft == hp::fSem ? "LP-lovi-HP" : ft == hp::fZPlane ? "Morph" : "Happo", dontSendNotification);
 }
 
 void HappoEditor::timerCallback()

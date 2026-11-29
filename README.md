@@ -13,7 +13,7 @@ Oskillaattori (saha ↔ kantti + −1 okt sub) → suodin → VCA → säröä a
 | Osa | Säätimet | Huom. |
 |---|---|---|
 | Oskillaattori | Aalto, Sub, Viritys | Aalto liukuu sahasta kanttiin. Sub ja liukuva aalto ovat lisäyksiä 303:een verrattuna |
-| Suodin | Tyyppi, Cutoff, Reso, Env Mod, Decay, Aksentti, Drive, Happo, Seuranta | Tyypit: **Kumiankka** (303-tyyppinen diodiporras), **Villapaita** (Happo = acid-tila, 0 = Pas-Isel, 1 = 303-henkinen), **Katkarapu** LP/BP/HP. Cutoff on logaritminen, 60 Hz – 5 kHz, eli keskellä noin 550 Hz |
+| Suodin | Tyyppi, Cutoff, Reso, Env Mod, Decay, Aksentti, Drive, Luonne, Seuranta | Tyypit: **Kumiankka** (303-tyyppinen diodiporras), **Villapaita** (Luonne = acid-tila, 0 = Pas-Isel, 1 = 303-henkinen), **Katkarapu** LP/BP/HP sekä kirjaston klassikot: **Moog**, **SEM** (Luonne: 1 = LP, puolivälissä lovi, 0 = HP), **MS-20**, **IR3109** (Juno), **Polivoks**, **Wasp**, **Steiner-Parker**, **VCS3**, **Z-plane** (Luonne = vokaalimorph A → U) ja **Serge VCFQ** (BP). Klassikoiden tasot on sovitettu Kumiankan tasolle. Mallien kuvaus [kirjastossa](https://github.com/s2000591/kirjasto#klassikkosuotimet-classicsh-nimiavaruus-kh). Cutoff on logaritminen, 60 Hz – 5 kHz, eli keskellä noin 550 Hz |
 | VCA & slide | VCA-decay (max = ∞, ei vaimene), Slide-aika | 303:ssa molemmat olivat kiinteitä |
 | Särö | Tyyppi, Särö, Sävy, Mix | Mix 0 = ei säröä. Tyypit: **RAT** (op-ampin kaistanrajoitus, kova diodileikkaus), **Overdrive** (Tube Screamer: vain 720 Hz:n yläpuoli säröytyy, basso pysyy puhtaana), **Fuzz** (Big Muff: kaksi leikkausastetta ja keskikuoppa), **Taittaja** (aaltotaittaja), **Bittimurska** (näytetaajuus ja bitit alas, aliasointi tarkoituksellista) sekä pedaalimallit kytkentöjen mukaan: **TS808**, **Big Muff**, **DS-1**, **Distortion+**, **Fuzz Face** (Sävy = bias: alhaalla ääni pätkii), **Octavia** (oktaavi ylös + fuzz), **HM-2** (moottorisaha: Sävy nostaa bassoa ja yläkeskiä) ja **Klon** (puhdas sekoittuu säröön). Kaikki 2× ylinäytteistettyinä, mallien kuvaus [kirjastossa](https://github.com/s2000591/kirjasto#pedaalimallit-kfxdist) |
 | Särön kaista | Kaista, Fokus | Fokus 0 = koko signaali säröön. Ylöspäin yhä enemmän pelkkä Kaista (200 Hz – 2 kHz) menee korostettuna säröön, ja loppu kulkee puhtaana rinnalla. Basso pysyy tiukkana, keskialue kirkuu. Acidille hyvä alue on noin 400–800 Hz |
@@ -80,6 +80,16 @@ FL Studiossa (keski-C = C5) sama nuotti 12 näkyy nimellä C0.
 | 22 | Klon-ärjy | `samples/p22_klon_arjy.mp3` |
 | 23 | DS-1-happo | `samples/p23_ds1_happo.mp3` |
 | 24 | Distortion+-happo | `samples/p24_distortion_plus_happo.mp3` |
+| 25 | Moog-happo | `samples/p25_moog_happo.mp3` |
+| 26 | MS-20-kirkuja | `samples/p26_ms20_kirkuja.mp3` |
+| 27 | Polivoks-ryske | `samples/p27_polivoks_ryske.mp3` |
+| 28 | Wasp-surina | `samples/p28_wasp_surina.mp3` |
+| 29 | Steiner-kirkuna | `samples/p29_steiner_kirkuna.mp3` |
+| 30 | VCS3-avaruushappo | `samples/p30_vcs3_avaruushappo.mp3` |
+| 31 | SEM-lovi | `samples/p31_sem_lovi.mp3` |
+| 32 | Juno-happo | `samples/p32_juno_happo.mp3` |
+| 33 | Z-plane-puhuja | `samples/p33_zplane_puhuja.mp3` |
+| 34 | Serge-soiva | `samples/p34_serge_soiva.mp3` |
 
 Näytteet on renderöity testiohjelmalla oikean prosessorin läpi (138 BPM, kuviossa slide- ja aksenttinuotit).
 Presetin vaihto ei muuta slide-/aksenttinuotteja eikä velocity-rajaa.

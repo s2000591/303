@@ -26,7 +26,9 @@ namespace id
 // Uudet tyypit aina loppuun, jotta tallennetut indeksit pysyvät.
 inline const juce::StringArray& filterTypeNames()
 {
-    static const juce::StringArray n { "Kumiankka (303)", "Villapaita", "Katkarapu LP", "Katkarapu BP", "Katkarapu HP" };
+    static const juce::StringArray n { "Kumiankka (303)", "Villapaita", "Katkarapu LP", "Katkarapu BP", "Katkarapu HP",
+                                       "Moog", "SEM", "MS-20", "IR3109 (Juno)", "Polivoks", "Wasp", "Steiner-Parker", "VCS3",
+                                       "Z-plane (vokaali)", "Serge VCFQ (BP)" };
     return n;
 }
 
@@ -198,6 +200,26 @@ inline const std::vector<Preset>& factoryPresets()
                           { id::dist, 0.6f }, { id::tone, 0.55f }, { id::distMix, 1.0f }, { id::volume, -3.0f } } },
         { "Distortion+-happo", { { id::reso, 0.85f }, { id::cutoff, 300.0f }, { id::envMod, 0.6f }, { id::distType, 8.0f },
                                  { id::dist, 0.75f }, { id::tone, 0.5f }, { id::distMix, 1.0f } } },
+        // klassikkosuotimet (kirjaston kh::ClassicFilter)
+        { "Moog-happo", { { id::filterType, 5.0f }, { id::reso, 0.85f }, { id::cutoff, 280.0f }, { id::envMod, 0.65f }, { id::drive, 0.35f },
+                          { id::dist, 0.5f }, { id::tone, 0.45f }, { id::distMix, 0.5f }, { id::volume, 2.0f } } },
+        { "MS-20-kirkuja", { { id::filterType, 7.0f }, { id::reso, 0.9f }, { id::cutoff, 320.0f }, { id::envMod, 0.6f }, { id::drive, 0.5f },
+                             { id::accent, 0.75f } } },
+        { "Polivoks-ryske", { { id::filterType, 9.0f }, { id::reso, 0.93f }, { id::cutoff, 300.0f }, { id::envMod, 0.6f }, { id::drive, 0.7f },
+                              { id::mbSquash, 0.3f } } },
+        { "Wasp-surina", { { id::filterType, 10.0f }, { id::wave, 1.0f }, { id::reso, 0.85f }, { id::cutoff, 400.0f }, { id::envMod, 0.5f },
+                           { id::drive, 0.6f }, { id::phAmount, 0.4f }, { id::phRate, 3.0f } } },
+        { "Steiner-kirkuna", { { id::filterType, 11.0f }, { id::reso, 0.88f }, { id::cutoff, 260.0f }, { id::envMod, 0.7f }, { id::drive, 0.4f },
+                               { id::accent, 0.8f } } },
+        { "VCS3-avaruushappo", { { id::filterType, 12.0f }, { id::reso, 0.9f }, { id::cutoff, 350.0f }, { id::envMod, 0.55f }, { id::drive, 0.3f },
+                                 { id::phAmount, 0.5f }, { id::phRate, 1.0f }, { id::phFeedback, 0.6f }, { id::volume, 2.0f } } },
+        { "SEM-lovi", { { id::filterType, 6.0f }, { id::acid, 0.5f }, { id::reso, 0.85f }, { id::cutoff, 450.0f }, { id::envMod, 0.6f },
+                        { id::sub, 0.4f }, { id::volume, 6.0f } } },
+        { "Juno-happo", { { id::filterType, 8.0f }, { id::reso, 0.85f }, { id::cutoff, 300.0f }, { id::envMod, 0.6f }, { id::wave, 1.0f },
+                          { id::sub, 0.3f } } },
+        { "Z-plane-puhuja", { { id::filterType, 13.0f }, { id::acid, 0.3f }, { id::reso, 0.7f }, { id::cutoff, 700.0f }, { id::envMod, 0.5f },
+                              { id::dist, 0.4f }, { id::distMix, 0.4f }, { id::volume, 3.0f } } },
+        { "Serge-soiva", { { id::filterType, 14.0f }, { id::reso, 0.9f }, { id::cutoff, 400.0f }, { id::envMod, 0.6f }, { id::keyTrack, 1.0f }, { id::volume, 2.0f } } },
     };
     return p;
 }
