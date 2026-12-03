@@ -23,8 +23,10 @@ constexpr double kPi = 3.14159265358979323846;
 
 // uudet tyypit aina loppuun (tallennetut presetit viittaavat numeroon)
 enum FilterType { fKumiankka = 0, fVillapaita, fKatkarapuLP, fKatkarapuBP, fKatkarapuHP,
-                  fMoog, fSem, fMs20, fIr3109, fPolivoks, fWasp, fSteiner, fVcs3, fZPlane, fSerge, fCount };
-inline bool isClassic (int t) { return t >= fMoog && t < fCount; }
+                  fMoog, fSem, fMs20, fIr3109, fPolivoks, fWasp, fSteiner, fVcs3, fZPlane, fSerge,
+                  fMuovi12, fMuovi24, fMuoviMoog, fCount };
+inline bool isClassic (int t) { return t >= fMoog && t <= fSerge; }
+inline bool isMuovi (int t) { return t >= fMuovi12 && t <= fMuoviMoog; }
 
 struct Params
 {
@@ -114,6 +116,8 @@ public:
         kum.prepare(fs); vil.prepare(fs); kat.prepare(fs);
         kat.setFlatHighs(true); // resonanssi ei laimene ylhäällä (Happo)
         cls.prepare(fs, 303);
+        muo.prepare(fs);
+        if (isMuovi(p.filterType)) muo.setMode(p.filterType - fMuovi12);
         if (isClassic(p.filterType)) cls.setType(p.filterType - fMoog);
         reset();
     }
@@ -319,6 +323,8 @@ private:
     // klassikkojen tasot Kumiankan tasolle (mitattu acid-linjalla, reso 0.85)
     static constexpr double classicGain[10] = { 0.88, 0.35, 0.36, 0.82, 0.35, 0.34, 0.335, 1.9, 0.32, 3.6 };
     kh::ClassicFilter cls;   // Moog, SEM, MS-20, IR3109, Polivoks, Wasp, Steiner-Parker, VCS3, Z-plane, Serge
+    kh::MuoviFilter muo;     // 2000-luvun alun "muovinen" digitaalinen suodin (vertailukohta)
+    static constexpr double muoviGain[3] = { 0.335, 0.21, 1.07 };   // mitattu acid-linjalla (reso 0.7)
     Dist rat;
     Saturaatio sat;
     Eq3 eq;
@@ -381,6 +387,7 @@ private:
         if (type == fKumiankka) kum.reset();
         else if (type == fVillapaita) vil.reset();
         else if (isClassic(type)) { cls.setType(type - fMoog); cls.reset(); }
+        else if (isMuovi(type)) { muo.setMode(type - fMuovi12); muo.reset(); }
         else kat.reset();
     }
 
@@ -391,6 +398,7 @@ private:
             case fKumiankka:  kum.set(c, p.reso, p.drive); break;
             case fVillapaita: vil.set(c, p.reso, 0.35 + 0.65 * p.drive); break;
             case fKatkarapuLP: case fKatkarapuBP: case fKatkarapuHP: kat.set(c, p.reso, p.drive); break;
+            case fMuovi12: case fMuovi24: case fMuoviMoog: muo.set(c, p.reso, p.drive); break;
             default:
                 // Serge BP-tilassa, muut LP; Luonne = SEM:n LP-lovi-HP ja Z-planen morph
                 cls.set(c, p.filterType == fSerge ? 0.7 * p.reso : p.reso, p.drive, 0, p.filterType == fSem ? 1.0 - p.acid : p.acid, 0.5);
@@ -408,6 +416,7 @@ private:
             case fKatkarapuLP: return 3.0 * kat.process(x).lp;
             case fKatkarapuBP: return 5.0 * kat.process(x).bp;
             case fKatkarapuHP: return 5.0 * kat.process(x).hp;
+            case fMuovi12: case fMuovi24: case fMuoviMoog: return muoviGain[p.filterType - fMuovi12] * muo.process(x);
             default:           return classicGain[p.filterType - fMoog] * cls.process(x);
         }
     }

@@ -29,7 +29,8 @@ inline const juce::StringArray& filterTypeNames()
 {
     static const juce::StringArray n { "Kumiankka (303)", "Villapaita", "Katkarapu LP", "Katkarapu BP", "Katkarapu HP",
                                        "Moog", "SEM", "MS-20", "IR3109 (Juno)", "Polivoks", "Wasp", "Steiner-Parker", "VCS3",
-                                       "Z-plane (vokaali)", "Serge VCFQ (BP)" };
+                                       "Z-plane (vokaali)", "Serge VCFQ (BP)", "Muovi 12 dB (2002)", "Muovi 24 dB (2002)",
+                                       "Muovi Moog (2002)" };
     return n;
 }
 
@@ -239,6 +240,9 @@ inline const std::vector<Preset>& factoryPresets()
         { "Z-plane-puhuja", { { id::filterType, 13.0f }, { id::acid, 0.3f }, { id::reso, 0.7f }, { id::cutoff, 700.0f }, { id::envMod, 0.5f },
                               { id::dist, 0.4f }, { id::distMix, 0.4f }, { id::volume, 3.0f } } },
         { "Serge-soiva", { { id::filterType, 14.0f }, { id::reso, 0.9f }, { id::cutoff, 400.0f }, { id::envMod, 0.6f }, { id::keyTrack, 1.0f }, { id::volume, 2.0f } } },
+        // v0.6.1: Muovi (2002) -suotimet, vertailukohta 2000-luvun alun freeware-happoon
+        { "Freeware-happo 2002", { { id::filterType, 17.0f }, { id::reso, 0.85f }, { id::cutoff, 320.0f }, { id::envMod, 0.6f }, { id::drive, 0.3f } } },
+        { "Lasinen biquad", { { id::filterType, 16.0f }, { id::reso, 0.6f }, { id::cutoff, 380.0f }, { id::envMod, 0.55f }, { id::wave, 1.0f } } },
     };
     return p;
 }

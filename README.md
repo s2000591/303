@@ -13,7 +13,7 @@ Oskillaattori (saha ↔ kantti + −1 okt sub) → suodin → VCA → säröä a
 | Osa | Säätimet | Huom. |
 |---|---|---|
 | Oskillaattori | Aalto, Sub, Viritys, Alkuvaihe | Aalto liukuu sahasta kanttiin. Sub ja liukuva aalto ovat lisäyksiä 303:een verrattuna. **Alkuvaihe** uudella nuotilla (slide jatkaa aina): *vapaa* (kuten 303, isku vaihtelee nuotista toiseen), *reunasta* (joka nuotti alkaa sahan reunasta: terävä, aina samanlainen isku, esim. psytrance-basso kickin perään) tai *nollasta* (pehmeä, napsuton alku, aina samanlainen) |
-| Suodin | Tyyppi, Cutoff, Reso, Env Mod, Decay, Aksentti, Drive, Luonne, Seuranta | Tyypit: **Kumiankka** (303-tyyppinen diodiporras), **Villapaita** (Luonne = acid-tila, 0 = Pas-Isel, 1 = 303-henkinen), **Katkarapu** LP/BP/HP sekä kirjaston klassikot: **Moog**, **SEM** (Luonne: 1 = LP, puolivälissä lovi, 0 = HP), **MS-20**, **IR3109** (Juno), **Polivoks**, **Wasp**, **Steiner-Parker**, **VCS3**, **Z-plane** (Luonne = vokaalimorph A → U) ja **Serge VCFQ** (BP). Klassikoiden tasot on sovitettu Kumiankan tasolle. Mallien kuvaus [kirjastossa](https://github.com/s2000591/kirjasto#klassikkosuotimet-classicsh-nimiavaruus-kh). Cutoff on logaritminen, 60 Hz – 5 kHz, eli keskellä noin 550 Hz |
+| Suodin | Tyyppi, Cutoff, Reso, Env Mod, Decay, Aksentti, Drive, Luonne, Seuranta | Tyypit: **Kumiankka** (303-tyyppinen diodiporras), **Villapaita** (Luonne = acid-tila, 0 = Pas-Isel, 1 = 303-henkinen), **Katkarapu** LP/BP/HP sekä kirjaston klassikot: **Moog**, **SEM** (Luonne: 1 = LP, puolivälissä lovi, 0 = HP), **MS-20**, **IR3109** (Juno), **Polivoks**, **Wasp**, **Steiner-Parker**, **VCS3**, **Z-plane** (Luonne = vokaalimorph A → U) ja **Serge VCFQ** (BP), sekä **Muovi 12 dB / 24 dB / Moog (2002)**: tahallisesti 2000-luvun alun freeware-aikakauden digitaalinen suodin vertailukohdaksi (biquad suorassa muodossa tai musicdsp-Moog, kertoimet ≈0,73 ms:n välein eli porrastuu moduloidessa, ei saturaatiota, kova leikkaus). Klassikoiden tasot on sovitettu Kumiankan tasolle. Mallien kuvaus [kirjastossa](https://github.com/s2000591/kirjasto#klassikkosuotimet-classicsh-nimiavaruus-kh). Cutoff on logaritminen, 60 Hz – 5 kHz, eli keskellä noin 550 Hz |
 | VCA & slide | VCA-decay (max = ∞, ei vaimene), Slide-aika | 303:ssa molemmat olivat kiinteitä |
 | Särö | Tyyppi, Särö, Sävy, Mix | Mix 0 = ei säröä. Tyypit: **RAT** (op-ampin kaistanrajoitus, kova diodileikkaus), **Overdrive** (Tube Screamer: vain 720 Hz:n yläpuoli säröytyy, basso pysyy puhtaana), **Fuzz** (Big Muff: kaksi leikkausastetta ja keskikuoppa), **Taittaja** (aaltotaittaja), **Bittimurska** (näytetaajuus ja bitit alas, aliasointi tarkoituksellista) sekä pedaalimallit kytkentöjen mukaan: **TS808**, **Big Muff**, **DS-1**, **Distortion+**, **Fuzz Face** (Sävy = bias: alhaalla ääni pätkii), **Octavia** (oktaavi ylös + fuzz), **HM-2** (moottorisaha: Sävy nostaa bassoa ja yläkeskiä) ja **Klon** (puhdas sekoittuu säröön). Kaikki 2× ylinäytteistettyinä, mallien kuvaus [kirjastossa](https://github.com/s2000591/kirjasto#pedaalimallit-kfxdist) |
 | Särön kaista | Kaista, Fokus | Fokus 0 = koko signaali säröön. Ylöspäin yhä enemmän pelkkä Kaista (200 Hz – 2 kHz) menee korostettuna säröön, ja loppu kulkee puhtaana rinnalla. Basso pysyy tiukkana, keskialue kirkuu. Acidille hyvä alue on noin 400–800 Hz |
@@ -91,6 +91,8 @@ FL Studiossa (keski-C = C5) sama nuotti 12 näkyy nimellä C0.
 | 32 | Juno-happo | `samples/p32_juno_happo.mp3` |
 | 33 | Z-plane-puhuja | `samples/p33_zplane_puhuja.mp3` |
 | 34 | Serge-soiva | `samples/p34_serge_soiva.mp3` |
+| 35 | Freeware-happo 2002 | (Muovi Moog) |
+| 36 | Lasinen biquad | (Muovi 24 dB) |
 
 Näytteet on renderöity testiohjelmalla oikean prosessorin läpi (138 BPM, kuviossa slide- ja aksenttinuotit).
 Presetin vaihto ei muuta slide-/aksenttinuotteja eikä velocity-rajaa.
@@ -112,6 +114,7 @@ Suotimet ja särö ajetaan 2× ylinäytteistettynä; viive (30 näytettä) ilmoi
 
 ## Muutokset
 
+- **4.12.2026, v0.6.1:** suotimiin **Muovi 12 dB / 24 dB / Moog (2002)** (kirjaston `kh::MuoviFilter`) vertailukohdaksi, ja presetit Freeware-happo 2002 ja Lasinen biquad.
 - **3.12.2026, v0.6.0:** **Saturaatio** särön jälkeen: nauha, putki, muuntaja tai konsoli (kirjaston `kfx::Saturaatio`). Ikkuna kasvoi neljään riviin (980 × 870).
 - **3.12.2026, v0.5.0:** oskillaattorin **Alkuvaihe** (vapaa / reunasta / nollasta). Idea psytrance-kick + basso -videosta:
   kun basson oskillaattori alkaa joka nuotilla samasta kohdasta, basson ja kickin hännän summa on joka iskulla sama.
