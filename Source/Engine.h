@@ -2,7 +2,7 @@
 // Happo — pieni 303-tyyppinen bassosyntikka. Yksi ääni (mono), ei sekvensseriä.
 // Ääniketju: oskillaattori (saha <-> kantti + sub) -> valittava suodin
 // (Kumiankka / Villapaita / Katkarapu) -> VCA -> särö (+ säröä ajava kaista)
-// -> EQ -> phaser -> multiband-kompressori.
+// -> saturaatio -> EQ -> phaser -> multiband-kompressori.
 //
 // 303:n sekvensserin liput korvataan varatuilla MIDI-nuoteilla:
 //   slide-nuotti pohjassa  = gate pysyy auki ja nuotit liukuvat toisiinsa
@@ -13,6 +13,7 @@
 #include "KhFilters.h"
 #include "Fx.h"   // kirjasto: kfx-efektit
 #include "Classics.h" // kirjasto: klassikkosuotimet
+#include "Saturate.h" // kirjasto: saturaatio (nauha, putki, muuntaja, konsoli)
 
 
 namespace hp
@@ -57,6 +58,8 @@ struct Params
     float phFeedback = 0.4f;
     float mbSquash = 0.0f;   // 0 = multiband pois
     float mbScream = 0.0f;   // -1..1
+    int satModel = 0;        // 0 = pois, 1.. = kfx::SatModel + 1 (NAUHA, PUTKI, MUUNTAJA, KONSOLI)
+    float satDrive = 0.4f, satChar = 0.5f, satTone = 0.0f, satMix = 1.0f;
     float volumeDb = 0.0f;
 };
 
@@ -125,6 +128,7 @@ public:
         kat.setFlatHighs(true);
         cls.reset();
         eq.prepare(fs); ph.prepare(fs); mb.prepare(fs);
+        sat.setFixedLatency (true); sat.prepare (fs);
         applyFx();
         vil.setAcid(p.acid);
         held.fill(-1); nHeld = 0;
@@ -136,7 +140,7 @@ public:
         smoothCut = p.cutoff;
         ctr = 0;
     }
-    static constexpr int latencySamples() { return kh::Oversampler2x::latency() + Dist::latency(); }
+    static constexpr int latencySamples() { return kh::Oversampler2x::latency() + Dist::latency() + Saturaatio::latency(); }
 
     void setParams(const Params& np)
     {
@@ -291,6 +295,7 @@ public:
             y *= ampEnv * (0.75 + 0.75 * p.accent * accLevel);
 
             double out = rat.process((float)y);
+            { double r = out; sat.process (out, r); }   // saturaatio (vakioviive myös pois päältä)
             out = eq.process(out);
             out = ph.process(out, ppq);
             out = mb.process(out);
@@ -315,6 +320,7 @@ private:
     static constexpr double classicGain[10] = { 0.88, 0.35, 0.36, 0.82, 0.35, 0.34, 0.335, 1.9, 0.32, 3.6 };
     kh::ClassicFilter cls;   // Moog, SEM, MS-20, IR3109, Polivoks, Wasp, Steiner-Parker, VCS3, Z-plane, Serge
     Dist rat;
+    Saturaatio sat;
     Eq3 eq;
     Phaser ph;
     Multiband mb;
@@ -327,6 +333,10 @@ private:
         eq.set(p.eqLow, p.eqMid, p.eqHigh);
         ph.set(p.phAmount, p.phRate, p.phFeedback);
         mb.set(p.mbSquash, p.mbScream);
+        Saturaatio::Params sp;
+        sp.model = std::max (0, p.satModel - 1); sp.drive = p.satModel > 0 ? p.satDrive : 0.0; sp.character = p.satChar;
+        sp.tone = p.satModel > 0 ? p.satTone : 0.0; sp.mix = p.satMix; sp.speed = 1;
+        sat.set (sp);
     }
 
     std::array<int, 16> held {};

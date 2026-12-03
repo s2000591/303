@@ -8,7 +8,7 @@ Suotimet, efektit ja turvaketju tulevat [kirjasto](https://github.com/s2000591/k
 
 ## Ääniketju
 
-Oskillaattori (saha ↔ kantti + −1 okt sub) → suodin → VCA → säröä ajava kaista → särö → EQ → phaser → multiband-kompressori → turvaketju
+Oskillaattori (saha ↔ kantti + −1 okt sub) → suodin → VCA → säröä ajava kaista → särö → saturaatio → EQ → phaser → multiband-kompressori → turvaketju
 
 | Osa | Säätimet | Huom. |
 |---|---|---|
@@ -17,6 +17,7 @@ Oskillaattori (saha ↔ kantti + −1 okt sub) → suodin → VCA → säröä a
 | VCA & slide | VCA-decay (max = ∞, ei vaimene), Slide-aika | 303:ssa molemmat olivat kiinteitä |
 | Särö | Tyyppi, Särö, Sävy, Mix | Mix 0 = ei säröä. Tyypit: **RAT** (op-ampin kaistanrajoitus, kova diodileikkaus), **Overdrive** (Tube Screamer: vain 720 Hz:n yläpuoli säröytyy, basso pysyy puhtaana), **Fuzz** (Big Muff: kaksi leikkausastetta ja keskikuoppa), **Taittaja** (aaltotaittaja), **Bittimurska** (näytetaajuus ja bitit alas, aliasointi tarkoituksellista) sekä pedaalimallit kytkentöjen mukaan: **TS808**, **Big Muff**, **DS-1**, **Distortion+**, **Fuzz Face** (Sävy = bias: alhaalla ääni pätkii), **Octavia** (oktaavi ylös + fuzz), **HM-2** (moottorisaha: Sävy nostaa bassoa ja yläkeskiä) ja **Klon** (puhdas sekoittuu säröön). Kaikki 2× ylinäytteistettyinä, mallien kuvaus [kirjastossa](https://github.com/s2000591/kirjasto#pedaalimallit-kfxdist) |
 | Särön kaista | Kaista, Fokus | Fokus 0 = koko signaali säröön. Ylöspäin yhä enemmän pelkkä Kaista (200 Hz – 2 kHz) menee korostettuna säröön, ja loppu kulkee puhtaana rinnalla. Basso pysyy tiukkana, keskialue kirkuu. Acidille hyvä alue on noin 400–800 Hz |
+| Saturaatio | Malli, Määrä, Luonne, Sävy, Mix | Kirjaston `kfx::Saturaatio`. **Nauha** (hystereesi ja esikorostus: diskantti puristuu ensin, Luonne = alibias), **Putki** (triodi, parilliset harmoniset; Luonne = biasin siirtymä ja notkahdus kovalla soitolla), **Muuntaja** (vain basso kyllästyy; Luonne = jakotaajuus 60–300 Hz), **Konsoli** (hyvin lievä väri). Määrä ei nosta tasoa. Pois = ohitus (viive pysyy samana) |
 | EQ | Basso, Keski, Kirkkaus | ±12 dB: low shelf 120 Hz, keski 800 Hz, high shelf 3,5 kHz |
 | Phaser | Määrä, Nopeus, Feedback | 6 vaihetta, pyyhkäisy 200 Hz – 4 kHz. Nopeus on tahdistettu tempoon (4 tahtia … 1/16), ja pyyhkäisy alkaa alhaalta tahdin alussa. Määrä 0 = pois |
 | Puristus | Puristus, Kiljunta | 3 kaistaa (150 Hz / 2,5 kHz). Puristuksen alussa vain alaspäin (liimaa aksentit), puolivälistä alkaen OTT-tyyppisesti myös ylöspäin. **Kiljunta**: − = keski- ja yläkaistan resonanssipiikit painetaan alas, + = keski ja ylä vain ylöspäin, jolloin kirkuna ja hännät tulevat esiin. 0 = pois |
@@ -111,5 +112,6 @@ Suotimet ja särö ajetaan 2× ylinäytteistettynä; viive (30 näytettä) ilmoi
 
 ## Muutokset
 
+- **3.12.2026, v0.6.0:** **Saturaatio** särön jälkeen: nauha, putki, muuntaja tai konsoli (kirjaston `kfx::Saturaatio`). Ikkuna kasvoi neljään riviin (980 × 870).
 - **3.12.2026, v0.5.0:** oskillaattorin **Alkuvaihe** (vapaa / reunasta / nollasta). Idea psytrance-kick + basso -videosta:
   kun basson oskillaattori alkaa joka nuotilla samasta kohdasta, basson ja kickin hännän summa on joka iskulla sama.

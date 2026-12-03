@@ -57,6 +57,8 @@ hp::Params HappoProcessor::readParams() const
     e.phFeedback = p (id::phFeedback);
     e.mbSquash = p (id::mbSquash);
     e.mbScream = p (id::mbScream);
+    e.satModel = juce::jlimit (0, 4, (int) std::lround (p (id::satModel)));
+    e.satDrive = p (id::satDrive); e.satChar = p (id::satChar); e.satTone = p (id::satTone); e.satMix = p (id::satMix);
     e.volumeDb = p (id::volume);
     return e;
 }

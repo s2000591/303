@@ -83,7 +83,7 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
 {
     setLookAndFeel (&look);
 
-    for (auto* gr : { &gOsc, &gFilter, &gAmp, &gFlags, &gDist, &gOut, &gBand, &gEq, &gPhaser, &gComp })
+    for (auto* gr : { &gOsc, &gFilter, &gAmp, &gFlags, &gDist, &gOut, &gBand, &gEq, &gPhaser, &gComp, &gSat })
         addAndMakeVisible (*gr);
     gOsc.setText ("OSKILLAATTORI");
     gFilter.setText ("SUODIN");
@@ -95,6 +95,7 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
     gEq.setText ("EQ");
     gPhaser.setText ("PHASER");
     gComp.setText ("PURISTUS (MULTIBAND)");
+    gSat.setText ("SATURAATIO");
 
     title.setText ("HAPPO", dontSendNotification);
     title.setFont (FontOptions (26.0f, Font::bold));
@@ -166,6 +167,10 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
     knob (phFeedback, "Feedback");
     knob (mbSquash, "Puristus");
     knob (mbScream, "Kiljunta");
+    knob (satDrive, hp::u8 ("Määrä"));
+    knob (satChar, "Luonne");
+    knob (satTone, hp::u8 ("Sävy"));
+    knob (satMix, "Mix");
 
     distBox.addItemList (hp::distTypeNames(), 1);
     distAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, hp::id::distType, distBox);
@@ -178,6 +183,13 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
                                 "Octavia = oktaavi ylös + fuzz. HM-2 = moottorisaha, Sävy nostaa bassoa ja yläkeskiä. "
                                 "Klon = puhdas sekoittuu säröön, basso säilyy."));
     addAndMakeVisible (distBox);
+    satBox.addItemList (hp::satModelNames(), 1);
+    satAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, hp::id::satModel, satBox);
+    satBox.setTooltip (hp::u8 ("Särön jälkeen, ennen EQ:ta. Nauha = hystereesi ja esikorostus: diskantti puristuu ensin, basso pyöristyy "
+                               "(Luonne = alibias, rakeisempi). Putki = triodi, parilliset harmoniset (Luonne = biasin siirtymä ja notkahdus "
+                               "kovalla soitolla). Muuntaja = vain basso kyllästyy, diskantti puhdas (Luonne = jakotaajuus 60–300 Hz). "
+                               "Konsoli = hyvin lievä summausväri. Määrä ei nosta tasoa, vain säröä."));
+    addAndMakeVisible (satBox);
 
     auto tip = [this] (const char* pid, const char* t) { byId[pid]->slider.setTooltip (hp::u8 (t)); };
     tip (cutoff, "Logaritminen: jokainen oktaavi vie yhtä paljon liikettä. 60 Hz – 5 kHz; Env Mod ja aksentti vievät tämän yli.");
@@ -213,7 +225,7 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
     setupLearn (learnAccent, 2);
 
     updateEnablement();
-    setSize (980, 690);
+    setSize (980, 870);
     startTimerHz (30);
 }
 
@@ -392,19 +404,27 @@ void HappoEditor::resized()
         placeRow (d.withTrimmedTop (2).withHeight (110), { byId[dist], byId[tone], byId[distMix] });
     }
     b.removeFromTop (10);
-    // rivi 3: särön kaista | EQ | phaser | puristus
+    // rivi 3: särön kaista | EQ | phaser
     {
         auto row3 = b.removeFromTop (rowH - 30);
-        auto r = inner (gBand, row3.removeFromLeft (200));
+        auto r = inner (gBand, row3.removeFromLeft (260));
         placeRow (r.withTrimmedTop (14).withHeight (110), { byId[bandFreq], byId[bandFocus] });
         row3.removeFromLeft (10);
-        r = inner (gEq, row3.removeFromLeft (270));
+        r = inner (gEq, row3.removeFromLeft (340));
         placeRow (r.withTrimmedTop (14).withHeight (110), { byId[eqLow], byId[eqMid], byId[eqHigh] });
         row3.removeFromLeft (10);
-        r = inner (gPhaser, row3.removeFromLeft (270));
+        r = inner (gPhaser, row3);
         placeRow (r.withTrimmedTop (14).withHeight (110), { byId[phAmount], byId[phRate], byId[phFeedback] });
-        row3.removeFromLeft (10);
-        r = inner (gComp, row3);
+    }
+    b.removeFromTop (10);
+    // rivi 4: saturaatio | puristus
+    {
+        auto row4 = b.removeFromTop (rowH - 30);
+        auto r = inner (gSat, row4.removeFromLeft (610));
+        satBox.setBounds (r.removeFromLeft (150).withTrimmedTop (52).withHeight (26).reduced (4, 0));
+        placeRow (r.withTrimmedTop (14).withHeight (110), { byId[satDrive], byId[satChar], byId[satTone], byId[satMix] });
+        row4.removeFromLeft (10);
+        r = inner (gComp, row4);
         placeRow (r.withTrimmedTop (14).withHeight (110), { byId[mbSquash], byId[mbScream] });
     }
 }

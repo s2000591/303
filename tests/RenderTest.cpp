@@ -197,6 +197,31 @@ int main (int argc, char** argv)
         check (std::abs (c - 1234.0f) < 1.0f && (int) k == 20, String::formatted ("tila: cutoff %.0f slide %d", c, (int) k));
     }
 
+    // --- saturaatio: jokainen malli muuttaa ääntä, taso pysyy lähellä (Määrä ei nosta tasoa), viive ei muutu
+    {
+        auto one = [&] (int model)
+        {
+            HappoProcessor proc;
+            setParam (proc, hp::id::satModel, (float) model);
+            setParam (proc, hp::id::satDrive, 0.6f);
+            return render (proc, { { 0.05, 36, true, 0.9f }, { 0.4, 36, false, 0.0f } }, 0.6);
+        };
+        const auto dry = one (0);
+        bool ok = true; String info;
+        for (int m = 1; m <= 4; ++m)
+        {
+            const auto w = one (m);
+            const double r0 = dry.getRMSLevel (0, 0, dry.getNumSamples()), r1 = w.getRMSLevel (0, 0, w.getNumSamples());
+            double d = 0; for (int i = 0; i < dry.getNumSamples(); ++i) d += std::abs (dry.getSample (0, i) - w.getSample (0, i));
+            d /= dry.getNumSamples() * std::max (1e-9, r0);
+            const double db = 20 * std::log10 (r1 / r0);
+            info << hp::satModelNames()[m] << " " << String (db, 1) << " dB / ero " << String (d, 2) << "  ";
+            ok = ok && std::abs (db) < 4.0 && d > (m == 4 ? 0.01 : 0.05);
+        }
+        HappoProcessor lp; lp.prepareToPlay (SR, 512);
+        check (ok && lp.getLatencySamples() == hp::Engine::latencySamples(), "saturaatio: " + info.trim());
+    }
+
     // --- oskillaattorin alkuvaihe: Reunasta/Nollasta = jokainen nuotti alkaa samasta kohdasta, Vapaa = vaihtelee
     {
         auto onset = [&] (int mode, double t0)

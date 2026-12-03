@@ -20,6 +20,7 @@ namespace id
     inline constexpr auto eqLow = "eqLow", eqMid = "eqMid", eqHigh = "eqHigh";
     inline constexpr auto phAmount = "phAmount", phRate = "phRate", phFeedback = "phFeedback";
     inline constexpr auto mbSquash = "mbSquash", mbScream = "mbScream";
+    inline constexpr auto satModel = "satModel", satDrive = "satDrive", satChar = "satChar", satTone = "satTone", satMix = "satMix";
     inline constexpr auto volume = "volume";
 }
 
@@ -32,6 +33,11 @@ inline const juce::StringArray& filterTypeNames()
     return n;
 }
 
+inline const juce::StringArray& satModelNames()
+{
+    static const juce::StringArray n { "Pois", "Nauha", "Putki", "Muuntaja", "Konsoli" };
+    return n;
+}
 inline const juce::StringArray& distTypeNames()
 {
     static const juce::StringArray n { "RAT", "Overdrive (TS)", "Fuzz (Muff)", "Taittaja", "Bittimurska",
@@ -126,6 +132,13 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     auto hz = [] (float x, int) { return x < 1000.0f ? String (roundToInt (x)) + " Hz" : String (x / 1000.0f, 2) + " kHz"; };
     fl (id::bandFreq, "Kaista", logRange (200.0f, 2000.0f), 600.0f, "Hz", hz);
     fl (id::bandFocus, "Fokus", { 0.0f, 1.0f }, 0.0f, "", pct);
+
+    // SATURAATIO (kirjaston kfx::Saturaatio)
+    v.push_back (std::make_unique<AudioParameterChoice> (ParameterID { id::satModel, 1 }, u8 ("Saturaatiomalli"), satModelNames(), 0));
+    fl (id::satDrive, "Saturaatio", { 0.0f, 1.0f }, 0.4f, "", pct);
+    fl (id::satChar, "Saturaation luonne", { 0.0f, 1.0f }, 0.5f, "", pct);
+    fl (id::satTone, "Saturaation sävy", { -1.0f, 1.0f }, 0.0f, "", [] (float x, int) { return String (roundToInt (x * 100.0f)) + " %"; });
+    fl (id::satMix, "Saturaatio-mix", { 0.0f, 1.0f }, 1.0f, "", pct);
 
     // EQ
     auto db = [] (float x, int) { return (x > 0.05f ? "+" : "") + String (x, 1) + " dB"; };

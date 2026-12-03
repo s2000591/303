@@ -46,9 +46,9 @@ private:
     std::vector<std::unique_ptr<Knob>> knobs;
     std::map<juce::String, Knob*> byId;
 
-    Group gOsc, gFilter, gAmp, gFlags, gDist, gOut, gBand, gEq, gPhaser, gComp;
-    juce::ComboBox filterBox, presetBox, distBox, startBox;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> distAtt, startAtt;
+    Group gOsc, gFilter, gAmp, gFlags, gDist, gOut, gBand, gEq, gPhaser, gComp, gSat;
+    juce::ComboBox filterBox, presetBox, distBox, startBox, satBox;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> distAtt, startAtt, satAtt;
     juce::Label filterLabel, title, hint;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> filterAtt;
     juce::TextButton learnSlide { "Opi" }, learnAccent { "Opi" };
