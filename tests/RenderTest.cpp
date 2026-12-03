@@ -197,6 +197,26 @@ int main (int argc, char** argv)
         check (std::abs (c - 1234.0f) < 1.0f && (int) k == 20, String::formatted ("tila: cutoff %.0f slide %d", c, (int) k));
     }
 
+    // --- oskillaattorin alkuvaihe: Reunasta/Nollasta = jokainen nuotti alkaa samasta kohdasta, Vapaa = vaihtelee
+    {
+        auto onset = [&] (int mode, double t0)
+        {
+            HappoProcessor proc;
+            setParam (proc, hp::id::oscStart, (float) mode);
+            setParam (proc, hp::id::cutoff, 2000.0f);
+            auto a = render (proc, { { t0, 36, true, 0.6f }, { t0 + 0.2, 36, false, 0.0f } }, t0 + 0.1);
+            const int s0 = (int) std::lround (t0 * SR);
+            std::vector<float> v;
+            for (int i = 0; i < 2000; ++i) v.push_back (a.getSample (0, s0 + i));
+            return v;
+        };
+        auto diff = [] (const std::vector<float>& x, const std::vector<float>& y)
+        { double d = 0, e = 0; for (size_t i = 0; i < x.size(); ++i) { d += std::abs (x[i] - y[i]); e += std::abs (x[i]); } return (float) (d / std::max (1e-9, e)); };
+        const float fr = diff (onset (0, 0.1), onset (0, 0.1137)), ed = diff (onset (1, 0.1), onset (1, 0.1137)), ze = diff (onset (2, 0.1), onset (2, 0.1137));
+        check (fr > 0.1f && ed < 0.02f && ze < 0.02f,   // pieni jäännös: suotimen ohjaus päivittyy 16 näytteen rytmissä
+               String::formatted ("alkuvaihe: vapaa vaihtelee (%.3f), reunasta (%.5f) ja nollasta (%.5f) aina sama", fr, ed, ze));
+    }
+
     // --- käyttöliittymän kuva (tarkistusta varten)
     {
         HappoProcessor proc;

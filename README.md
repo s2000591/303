@@ -12,7 +12,7 @@ Oskillaattori (saha ↔ kantti + −1 okt sub) → suodin → VCA → säröä a
 
 | Osa | Säätimet | Huom. |
 |---|---|---|
-| Oskillaattori | Aalto, Sub, Viritys | Aalto liukuu sahasta kanttiin. Sub ja liukuva aalto ovat lisäyksiä 303:een verrattuna |
+| Oskillaattori | Aalto, Sub, Viritys, Alkuvaihe | Aalto liukuu sahasta kanttiin. Sub ja liukuva aalto ovat lisäyksiä 303:een verrattuna. **Alkuvaihe** uudella nuotilla (slide jatkaa aina): *vapaa* (kuten 303, isku vaihtelee nuotista toiseen), *reunasta* (joka nuotti alkaa sahan reunasta: terävä, aina samanlainen isku, esim. psytrance-basso kickin perään) tai *nollasta* (pehmeä, napsuton alku, aina samanlainen) |
 | Suodin | Tyyppi, Cutoff, Reso, Env Mod, Decay, Aksentti, Drive, Luonne, Seuranta | Tyypit: **Kumiankka** (303-tyyppinen diodiporras), **Villapaita** (Luonne = acid-tila, 0 = Pas-Isel, 1 = 303-henkinen), **Katkarapu** LP/BP/HP sekä kirjaston klassikot: **Moog**, **SEM** (Luonne: 1 = LP, puolivälissä lovi, 0 = HP), **MS-20**, **IR3109** (Juno), **Polivoks**, **Wasp**, **Steiner-Parker**, **VCS3**, **Z-plane** (Luonne = vokaalimorph A → U) ja **Serge VCFQ** (BP). Klassikoiden tasot on sovitettu Kumiankan tasolle. Mallien kuvaus [kirjastossa](https://github.com/s2000591/kirjasto#klassikkosuotimet-classicsh-nimiavaruus-kh). Cutoff on logaritminen, 60 Hz – 5 kHz, eli keskellä noin 550 Hz |
 | VCA & slide | VCA-decay (max = ∞, ei vaimene), Slide-aika | 303:ssa molemmat olivat kiinteitä |
 | Särö | Tyyppi, Särö, Sävy, Mix | Mix 0 = ei säröä. Tyypit: **RAT** (op-ampin kaistanrajoitus, kova diodileikkaus), **Overdrive** (Tube Screamer: vain 720 Hz:n yläpuoli säröytyy, basso pysyy puhtaana), **Fuzz** (Big Muff: kaksi leikkausastetta ja keskikuoppa), **Taittaja** (aaltotaittaja), **Bittimurska** (näytetaajuus ja bitit alas, aliasointi tarkoituksellista) sekä pedaalimallit kytkentöjen mukaan: **TS808**, **Big Muff**, **DS-1**, **Distortion+**, **Fuzz Face** (Sävy = bias: alhaalla ääni pätkii), **Octavia** (oktaavi ylös + fuzz), **HM-2** (moottorisaha: Sävy nostaa bassoa ja yläkeskiä) ja **Klon** (puhdas sekoittuu säröön). Kaikki 2× ylinäytteistettyinä, mallien kuvaus [kirjastossa](https://github.com/s2000591/kirjasto#pedaalimallit-kfxdist) |
@@ -108,3 +108,8 @@ cmake --build build --config Release --target RenderTest
 ## Viive
 
 Suotimet ja särö ajetaan 2× ylinäytteistettynä; viive (30 näytettä) ilmoitetaan isännälle.
+
+## Muutokset
+
+- **3.12.2026, v0.5.0:** oskillaattorin **Alkuvaihe** (vapaa / reunasta / nollasta). Idea psytrance-kick + basso -videosta:
+  kun basson oskillaattori alkaa joka nuotilla samasta kohdasta, basson ja kickin hännän summa on joka iskulla sama.

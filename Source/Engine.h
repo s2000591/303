@@ -30,6 +30,7 @@ struct Params
     float wave = 0.0f;       // 0 = saha, 1 = kantti
     float sub = 0.0f;        // -1 okt kantti
     float tune = 0.0f;       // puolisävelet
+    int oscStart = 0;        // OscStart: mistä vaiheesta oskillaattori alkaa uudella (ei-slide) nuotilla
     int filterType = fKumiankka;
     float cutoff = 500.0f;   // Hz
     float reso = 0.7f;
@@ -61,9 +62,17 @@ struct Params
 
 // ---------------------------------------------------------------------------
 // PolyBLEP-oskillaattori: saha, kantti ja -1 okt kantti samasta vaiheesta.
+// Oskillaattorin aloituskohta uudella nuotilla (slide ei koskaan nollaa):
+//   osFree  vapaasti pyörivä (kuten analoginen 303): jokainen nuotti alkaa eri kohdasta, isku vaihtelee
+//   osEdge  nollaus sahan reunaan: joka nuotti alkaa samasta kohdasta, terävin ja toistettavin isku
+//           (psytrance-basso: basson alku osuu joka kerta samalla tavalla kickin hännän päälle)
+//   osZero  nollaus sahan nollakohtaan: pehmeä, napsuton alku, sama joka kerta
+enum OscStart { osFree = 0, osEdge, osZero, osCount };
+
 struct Osc
 {
     double ph = 0.0, sub = 0.0;
+    void reset (double phase) { ph = phase; sub = 0.5 * phase; }
     static double blep(double t, double dt)
     {
         if (t < dt) { t /= dt; return t + t - t * t - 1.0; }
@@ -177,6 +186,8 @@ public:
         {
             sliding = false;
             pitch = note;
+            if (p.oscStart == osEdge) osc.reset (0.0);
+            else if (p.oscStart == osZero) osc.reset (0.5);
             gate = true;
             fEnv = 1.0;
             accentOn = false;

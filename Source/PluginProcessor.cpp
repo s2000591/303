@@ -28,6 +28,7 @@ hp::Params HappoProcessor::readParams() const
     e.wave = p (id::wave);
     e.sub = p (id::sub);
     e.tune = p (id::tune);
+    e.oscStart = juce::jlimit (0, (int) osCount - 1, (int) std::lround (p (id::oscStart)));
     e.filterType = juce::jlimit (0, (int) fCount - 1, (int) std::lround (p (id::filterType)));
     e.cutoff = p (id::cutoff);
     e.reso = p (id::reso);

@@ -10,7 +10,7 @@ inline juce::String u8 (const char* s) { return juce::String::fromUTF8 (s); }
 
 namespace id
 {
-    inline constexpr auto wave = "wave", sub = "sub", tune = "tune";
+    inline constexpr auto wave = "wave", sub = "sub", tune = "tune", oscStart = "oscStart";
     inline constexpr auto filterType = "filterType", cutoff = "cutoff", reso = "reso", envMod = "envMod",
                           decay = "decay", accent = "accent", drive = "drive", acid = "acid", keyTrack = "keyTrack";
     inline constexpr auto ampDecay = "ampDecay", slideTime = "slideTime";
@@ -36,6 +36,11 @@ inline const juce::StringArray& distTypeNames()
 {
     static const juce::StringArray n { "RAT", "Overdrive (TS)", "Fuzz (Muff)", "Taittaja", "Bittimurska",
                                        "TS808", "Big Muff", "DS-1", "Distortion+", "Fuzz Face", "Octavia", "HM-2", "Klon" };
+    return n;
+}
+inline const juce::StringArray& oscStartNames()
+{
+    static const juce::StringArray n { "Alku: vapaa", "Alku: reunasta", "Alku: nollasta" };
     return n;
 }
 inline const juce::StringArray& phaserRateNames()
@@ -77,6 +82,7 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
         return x < 0.02f ? String ("Saha") : x > 0.98f ? String ("Kantti") : String (roundToInt (x * 100.0f)) + " % kantti"; });
     fl (id::sub, "Sub", { 0.0f, 1.0f }, 0.0f, "", pct);
     fl (id::tune, "Viritys", { -12.0f, 12.0f }, 0.0f, "st", [] (float x, int) { return String (x, 2) + " st"; });
+    v.push_back (std::make_unique<AudioParameterChoice> (ParameterID { id::oscStart, 1 }, u8 ("Alkuvaihe"), oscStartNames(), 0));
 
     // SUODIN
     v.push_back (std::make_unique<AudioParameterChoice> (ParameterID { id::filterType, 1 }, u8 ("Suodin"),

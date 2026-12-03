@@ -128,6 +128,13 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
     filterBox.onChange = [this] { updateEnablement(); };
     addAndMakeVisible (filterBox);
 
+    startBox.addItemList (hp::oscStartNames(), 1);
+    startAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, hp::id::oscStart, startBox);
+    startBox.setTooltip (hp::u8 ("Oskillaattorin alkuvaihe uudella nuotilla (slide jatkaa aina). Vapaa = kuten 303, isku vaihtelee. "
+                                 "Reunasta = joka nuotti alkaa sahan reunasta: terävä ja aina samanlainen isku (psytrance-basso kickin perään). "
+                                 "Nollasta = pehmeä, napsuton alku, aina samanlainen."));
+    addAndMakeVisible (startBox);
+
     using namespace hp::id;
     knob (wave, "Aalto");
     knob (sub, "Sub");
@@ -343,6 +350,7 @@ void HappoEditor::resized()
     {
         auto o = inner (gOsc, row1.removeFromLeft (250));
         placeRow (o.withTrimmedTop (36).withHeight (110), { byId[wave], byId[sub], byId[tune] });
+        startBox.setBounds (o.withTrimmedTop (152).withHeight (20).reduced (4, 0));
         row1.removeFromLeft (10);
         auto f = inner (gFilter, row1);
         auto head = f.removeFromTop (28);
