@@ -28,9 +28,9 @@ namespace id
 inline const juce::StringArray& filterTypeNames()
 {
     static const juce::StringArray n { "Kumiankka (303)", "Villapaita", "Katkarapu LP", "Katkarapu BP", "Katkarapu HP",
-                                       "Moog", "SEM", "MS-20", "IR3109 (Juno)", "Polivoks", "Wasp", "Steiner-Parker", "VCS3",
+                                       "Moog", "SEM", "MS-20 (Korg35)", "IR3109 (Juno)", "Polivoks", "Wasp", "Steiner-Parker", "VCS3",
                                        "Z-plane (vokaali)", "Serge VCFQ (BP)", "Muovi 12 dB (2002)", "Muovi 24 dB (2002)",
-                                       "Muovi Moog (2002)" };
+                                       "Muovi Moog (2002)", "MS-20 (OTA)" };
     return n;
 }
 

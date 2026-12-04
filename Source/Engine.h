@@ -24,8 +24,9 @@ constexpr double kPi = 3.14159265358979323846;
 // uudet tyypit aina loppuun (tallennetut presetit viittaavat numeroon)
 enum FilterType { fKumiankka = 0, fVillapaita, fKatkarapuLP, fKatkarapuBP, fKatkarapuHP,
                   fMoog, fSem, fMs20, fIr3109, fPolivoks, fWasp, fSteiner, fVcs3, fZPlane, fSerge,
-                  fMuovi12, fMuovi24, fMuoviMoog, fCount };
-inline bool isClassic (int t) { return t >= fMoog && t <= fSerge; }
+                  fMuovi12, fMuovi24, fMuoviMoog, fMs20Ota, fCount };   // fMs20 = Korg35, fMs20Ota = uudempi OTA-versio
+inline bool isClassic (int t) { return (t >= fMoog && t <= fSerge) || t == fMs20Ota; }
+inline int classicOf (int t) { return t == fMs20Ota ? kh::cMs20Ota : t - fMoog; }
 inline bool isMuovi (int t) { return t >= fMuovi12 && t <= fMuoviMoog; }
 
 struct Params
@@ -118,7 +119,7 @@ public:
         cls.prepare(fs, 303);
         muo.prepare(fs);
         if (isMuovi(p.filterType)) muo.setMode(p.filterType - fMuovi12);
-        if (isClassic(p.filterType)) cls.setType(p.filterType - fMoog);
+        if (isClassic(p.filterType)) cls.setType(classicOf(p.filterType));
         reset();
     }
     void setTransport(double bpm_, double ppq_, bool playing_)
@@ -386,7 +387,7 @@ private:
     {
         if (type == fKumiankka) kum.reset();
         else if (type == fVillapaita) vil.reset();
-        else if (isClassic(type)) { cls.setType(type - fMoog); cls.reset(); }
+        else if (isClassic(type)) { cls.setType(classicOf(type)); cls.reset(); }
         else if (isMuovi(type)) { muo.setMode(type - fMuovi12); muo.reset(); }
         else kat.reset();
     }
@@ -417,6 +418,9 @@ private:
             case fKatkarapuBP: return 5.0 * kat.process(x).bp;
             case fKatkarapuHP: return 5.0 * kat.process(x).hp;
             case fMuovi12: case fMuovi24: case fMuoviMoog: return muoviGain[p.filterType - fMuovi12] * muo.process(x);
+            // MS-20: resonanssin rajoitus riippuu tasosta; mallin nimellistaso on tulon huippu 1 (saha täällä 0,5)
+            case fMs20:    return classicGain[fMs20 - fMoog] * 0.5 * cls.process(2.0f * x);
+            case fMs20Ota: return classicGain[fMs20 - fMoog] * 0.5 * cls.process(2.0f * x);
             default:           return classicGain[p.filterType - fMoog] * cls.process(x);
         }
     }
