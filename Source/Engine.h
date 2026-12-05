@@ -24,9 +24,9 @@ constexpr double kPi = 3.14159265358979323846;
 // uudet tyypit aina loppuun (tallennetut presetit viittaavat numeroon)
 enum FilterType { fKumiankka = 0, fVillapaita, fKatkarapuLP, fKatkarapuBP, fKatkarapuHP,
                   fMoog, fSem, fMs20, fIr3109, fPolivoks, fWasp, fSteiner, fVcs3, fZPlane, fSerge,
-                  fMuovi12, fMuovi24, fMuoviMoog, fMs20Ota, fCount };   // fMs20 = Korg35, fMs20Ota = uudempi OTA-versio
-inline bool isClassic (int t) { return (t >= fMoog && t <= fSerge) || t == fMs20Ota; }
-inline int classicOf (int t) { return t == fMs20Ota ? kh::cMs20Ota : t - fMoog; }
+                  fMuovi12, fMuovi24, fMuoviMoog, fMs20Ota, fMrgLpfA, fCount };   // fMs20 = Korg35, fMs20Ota = uudempi OTA-versio, fMrgLpfA = MRG LPF/a
+inline bool isClassic (int t) { return (t >= fMoog && t <= fSerge) || t == fMs20Ota || t == fMrgLpfA; }
+inline int classicOf (int t) { return t == fMs20Ota ? kh::cMs20Ota : (t == fMrgLpfA ? kh::cMrgLpfA : t - fMoog); }
 inline bool isMuovi (int t) { return t >= fMuovi12 && t <= fMuoviMoog; }
 
 struct Params
@@ -421,6 +421,9 @@ private:
             // MS-20: resonanssin rajoitus riippuu tasosta; mallin nimellistaso on tulon huippu 1 (saha täällä 0,5)
             case fMs20:    return classicGain[fMs20 - fMoog] * 0.5 * cls.process(2.0f * x);
             case fMs20Ota: return classicGain[fMs20 - fMoog] * 0.5 * cls.process(2.0f * x);
+            // MRG LPF/a: tuloasteen kyllästys riippuu tasosta, sama nimellistaso. Taso sama kuin IR3109:llä acid-linjalla
+            // (reso 0,6, drive 0,3); DRIVE on moduulin GAIN, joten se myös nostaa tasoa
+            case fMrgLpfA: return 0.82 * 0.5 * cls.process(2.0f * x);
             default:           return classicGain[p.filterType - fMoog] * cls.process(x);
         }
     }

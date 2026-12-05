@@ -124,7 +124,8 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
                                   "Moog = transistoriporras, lämmin, basso ohenee resolla. SEM = pehmeä, LP-lovi-HP Luonne-nupilla. "
                                   "MS-20 = kirkuu ja raapii. IR3109 = Junon silkkinen porras. Polivoks = rämisevä neuvostosuodin. "
                                   "Wasp = hapan CMOS-surina. Steiner-Parker = aggressiivinen kirkuja. VCS3 = ohut, huojuva diodiporras. "
-                                  "Z-plane = vokaalimorph Luonne-nupilla. Serge = kapea, soiva kaistanpäästö."));
+                                  "Z-plane = vokaalimorph Luonne-nupilla. Serge = kapea, soiva kaistanpäästö. "
+                                  "MRG LPF/a = hapan 18 + 6 dB: resonanssi ohentaa bassoa, Drive (moduulin GAIN) kyllästyy nopeasti ja tuo sen takaisin."));
     filterAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, hp::id::filterType, filterBox);
     filterBox.onChange = [this] { updateEnablement(); };
     addAndMakeVisible (filterBox);

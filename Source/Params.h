@@ -30,7 +30,7 @@ inline const juce::StringArray& filterTypeNames()
     static const juce::StringArray n { "Kumiankka (303)", "Villapaita", "Katkarapu LP", "Katkarapu BP", "Katkarapu HP",
                                        "Moog", "SEM", "MS-20 (Korg35)", "IR3109 (Juno)", "Polivoks", "Wasp", "Steiner-Parker", "VCS3",
                                        "Z-plane (vokaali)", "Serge VCFQ (BP)", "Muovi 12 dB (2002)", "Muovi 24 dB (2002)",
-                                       "Muovi Moog (2002)", "MS-20 (OTA)" };
+                                       "Muovi Moog (2002)", "MS-20 (OTA)", "MRG LPF/a" };
     return n;
 }
 
@@ -243,6 +243,8 @@ inline const std::vector<Preset>& factoryPresets()
         // v0.6.1: Muovi (2002) -suotimet, vertailukohta 2000-luvun alun freeware-happoon
         { "Freeware-happo 2002", { { id::filterType, 17.0f }, { id::reso, 0.85f }, { id::cutoff, 320.0f }, { id::envMod, 0.6f }, { id::drive, 0.3f } } },
         { "Lasinen biquad", { { id::filterType, 16.0f }, { id::reso, 0.6f }, { id::cutoff, 380.0f }, { id::envMod, 0.55f }, { id::wave, 1.0f } } },
+        // v0.6.3: MRG LPF/a (mitattu demovideosta): resonanssi ohentaa bassoa, Drive (= GAIN) tuo sen takaisin
+        { "MRG-happo", { { id::filterType, 19.0f }, { id::reso, 0.82f }, { id::cutoff, 260.0f }, { id::envMod, 0.65f }, { id::drive, 0.55f } } },
     };
     return p;
 }

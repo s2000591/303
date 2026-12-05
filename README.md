@@ -13,7 +13,7 @@ Oskillaattori (saha ↔ kantti + −1 okt sub) → suodin → VCA → säröä a
 | Osa | Säätimet | Huom. |
 |---|---|---|
 | Oskillaattori | Aalto, Sub, Viritys, Alkuvaihe | Aalto liukuu sahasta kanttiin. Sub ja liukuva aalto ovat lisäyksiä 303:een verrattuna. **Alkuvaihe** uudella nuotilla (slide jatkaa aina): *vapaa* (kuten 303, isku vaihtelee nuotista toiseen), *reunasta* (joka nuotti alkaa sahan reunasta: terävä, aina samanlainen isku, esim. psytrance-basso kickin perään) tai *nollasta* (pehmeä, napsuton alku, aina samanlainen) |
-| Suodin | Tyyppi, Cutoff, Reso, Env Mod, Decay, Aksentti, Drive, Luonne, Seuranta | Tyypit: **Kumiankka** (303-tyyppinen diodiporras), **Villapaita** (Luonne = acid-tila, 0 = Pas-Isel, 1 = 303-henkinen), **Katkarapu** LP/BP/HP sekä kirjaston klassikot: **Moog**, **SEM** (Luonne: 1 = LP, puolivälissä lovi, 0 = HP), **MS-20 (Korg35)** ja **MS-20 (OTA)** (vanhempi ja uudempi MS-20-suodin, viritetty oikean laitteen äänitteestä), **IR3109** (Juno), **Polivoks**, **Wasp**, **Steiner-Parker**, **VCS3**, **Z-plane** (Luonne = vokaalimorph A → U) ja **Serge VCFQ** (BP), sekä **Muovi 12 dB / 24 dB / Moog (2002)**: tahallisesti 2000-luvun alun freeware-aikakauden digitaalinen suodin vertailukohdaksi (biquad suorassa muodossa tai musicdsp-Moog, kertoimet ≈0,73 ms:n välein eli porrastuu moduloidessa, ei saturaatiota, kova leikkaus). Klassikoiden tasot on sovitettu Kumiankan tasolle. Mallien kuvaus [kirjastossa](https://github.com/s2000591/kirjasto#klassikkosuotimet-classicsh-nimiavaruus-kh). Cutoff on logaritminen, 60 Hz – 5 kHz, eli keskellä noin 550 Hz |
+| Suodin | Tyyppi, Cutoff, Reso, Env Mod, Decay, Aksentti, Drive, Luonne, Seuranta | Tyypit: **Kumiankka** (303-tyyppinen diodiporras), **Villapaita** (Luonne = acid-tila, 0 = Pas-Isel, 1 = 303-henkinen), **Katkarapu** LP/BP/HP sekä kirjaston klassikot: **Moog**, **SEM** (Luonne: 1 = LP, puolivälissä lovi, 0 = HP), **MS-20 (Korg35)** ja **MS-20 (OTA)** (vanhempi ja uudempi MS-20-suodin, viritetty oikean laitteen äänitteestä), **IR3109** (Juno), **Polivoks**, **Wasp**, **Steiner-Parker**, **VCS3**, **Z-plane** (Luonne = vokaalimorph A → U), **Serge VCFQ** (BP) ja **MRG LPF/a** (AS3320, "18 dB + 6 dB", mitattu demovideosta: resonanssi ohentaa bassoa, Drive = moduulin GAIN), sekä **Muovi 12 dB / 24 dB / Moog (2002)**: tahallisesti 2000-luvun alun freeware-aikakauden digitaalinen suodin vertailukohdaksi (biquad suorassa muodossa tai musicdsp-Moog, kertoimet ≈0,73 ms:n välein eli porrastuu moduloidessa, ei saturaatiota, kova leikkaus). Klassikoiden tasot on sovitettu Kumiankan tasolle. Mallien kuvaus [kirjastossa](https://github.com/s2000591/kirjasto#klassikkosuotimet-classicsh-nimiavaruus-kh). Cutoff on logaritminen, 60 Hz – 5 kHz, eli keskellä noin 550 Hz |
 | VCA & slide | VCA-decay (max = ∞, ei vaimene), Slide-aika | 303:ssa molemmat olivat kiinteitä |
 | Särö | Tyyppi, Särö, Sävy, Mix | Mix 0 = ei säröä. Tyypit: **RAT** (op-ampin kaistanrajoitus, kova diodileikkaus), **Overdrive** (Tube Screamer: vain 720 Hz:n yläpuoli säröytyy, basso pysyy puhtaana), **Fuzz** (Big Muff: kaksi leikkausastetta ja keskikuoppa), **Taittaja** (aaltotaittaja), **Bittimurska** (näytetaajuus ja bitit alas, aliasointi tarkoituksellista) sekä pedaalimallit kytkentöjen mukaan: **TS808**, **Big Muff**, **DS-1**, **Distortion+**, **Fuzz Face** (Sävy = bias: alhaalla ääni pätkii), **Octavia** (oktaavi ylös + fuzz), **HM-2** (moottorisaha: Sävy nostaa bassoa ja yläkeskiä) ja **Klon** (puhdas sekoittuu säröön). Kaikki 2× ylinäytteistettyinä, mallien kuvaus [kirjastossa](https://github.com/s2000591/kirjasto#pedaalimallit-kfxdist) |
 | Särön kaista | Kaista, Fokus | Fokus 0 = koko signaali säröön. Ylöspäin yhä enemmän pelkkä Kaista (200 Hz – 2 kHz) menee korostettuna säröön, ja loppu kulkee puhtaana rinnalla. Basso pysyy tiukkana, keskialue kirkuu. Acidille hyvä alue on noin 400–800 Hz |
@@ -93,6 +93,7 @@ FL Studiossa (keski-C = C5) sama nuotti 12 näkyy nimellä C0.
 | 34 | Serge-soiva | `samples/p34_serge_soiva.mp3` |
 | 35 | Freeware-happo 2002 | (Muovi Moog) |
 | 36 | Lasinen biquad | (Muovi 24 dB) |
+| 37 | MRG-happo | (MRG LPF/a) |
 
 Näytteet on renderöity testiohjelmalla oikean prosessorin läpi (138 BPM, kuviossa slide- ja aksenttinuotit).
 Presetin vaihto ei muuta slide-/aksenttinuotteja eikä velocity-rajaa.
@@ -114,6 +115,10 @@ Suotimet ja särö ajetaan 2× ylinäytteistettynä; viive (30 näytettä) ilmoi
 
 ## Muutokset
 
+- **5.12.2026, v0.6.3:** uusi suodintyyppi **MRG LPF/a** (MRG Synthesizersin AS3320-suodin, "18 dB + 6 dB"; kirjasto 600dde8),
+  mitattu demovideon äänestä. Resonanssi ohentaa bassoa (ei kompensaatiota). Drive on moduulin GAIN: se kyllästyy nopeasti,
+  nostaa ja lukitsee tason ja tuo basson takaisin. Neljännen navan etäisyys on arvio (ei mitattavissa äänitteestä).
+  Uusi preset **MRG-happo**. Mittaus: kirjaston `docs/mrg-lpfa.md`.
 - **4.12.2026, v0.6.2:** **MS-20-suodin uusiksi** (kirjasto 46087ac): vanha malli kadotti resonanssin normaalilla tasolla.
   Nyt kaksi tyyppiä: **MS-20 (Korg35)** (pehmeä, kohisee) ja **MS-20 (OTA)** (kovempi resonanssi, rosoinen purske
   matalilla harmonisilla). MS-20-kirkuja-preset soi nyt selvästi kirkuvampana.
