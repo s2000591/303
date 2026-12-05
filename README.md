@@ -115,6 +115,13 @@ Suotimet ja särö ajetaan 2× ylinäytteistettynä; viive (30 näytettä) ilmoi
 
 ## Muutokset
 
+- **5.12.2026, v0.6.4:** kirjaston suodin- ja efektiparannukset (kirjasto 1911dc1, mittaukset kirjaston
+  `docs/suotimien-parannus.md`). **IR3109, Polivoks, Wasp, Steiner-Parker ja VCS3** uudelleen rakennettu: viritys ja
+  resonanssi pysyvät koko alueella, laskostuminen pienempi (VCS3 ja Polivoks 4x-ylinäytteistettyinä, Z-plane 2x).
+  **Särö** 8x-ylinäytteistettynä (laskostuminen -30...-60 -> -43...-104 dB), **saturaation nauhamalli** ilman
+  aliharmonista rahinaa. Tasot ennallaan (suotimet ±0,6 dB, särötyypit ±0,1 dB); IR3109 on 1,6 dB kirkkaampi acid-
+  linjalla. Ilmoitettu viive 45 -> 100 näytettä (2,1 ms). Suoritinkuorma: särö 0,5 -> 2,6 % (aina päällä, koska viive
+  pidetään vakiona).
 - **5.12.2026, v0.6.3:** uusi suodintyyppi **MRG LPF/a** (MRG Synthesizersin AS3320-suodin, "18 dB + 6 dB"; kirjasto 600dde8),
   mitattu demovideon äänestä. Resonanssi ohentaa bassoa (ei kompensaatiota). Drive on moduulin GAIN: se kyllästyy nopeasti,
   nostaa ja lukitsee tason ja tuo basson takaisin. Neljännen navan etäisyys on arvio (ei mitattavissa äänitteestä).
