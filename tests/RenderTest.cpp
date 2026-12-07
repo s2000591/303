@@ -251,7 +251,7 @@ int main (int argc, char** argv)
         f.deleteFile();
         if (auto os = f.createOutputStream()) PNGImageFormat().writeImageToStream (img, *os);
 
-        // v0.7.0: ◀ ▶ -napit (luontijärjestys: preset, suodin, alkuvaihe, särö, saturaatio); kiertää ympäri
+        // ◀ ▶ -napit (luontijärjestys: teema, preset, suodin, alkuvaihe, särö, saturaatio); kiertää ympäri
         {
             std::vector<TextButton*> nx, pv;
             for (auto* c : ed->getChildren()) if (auto* b = dynamic_cast<TextButton*> (c))
@@ -261,19 +261,35 @@ int main (int argc, char** argv)
             }
             auto idx = [&] (const char* id) { auto* p = dynamic_cast<AudioParameterChoice*> (proc.apvts.getParameter (id)); return p ? p->getIndex() : -1; };
             const int f0 = idx (hp::id::filterType), d0 = idx (hp::id::distType), s0 = idx (hp::id::satModel);
-            bool ok = nx.size() == 5 && pv.size() == 5;
+            bool ok = nx.size() == 6 && pv.size() == 6;
             if (ok)
             {
-                nx[1]->onClick(); const int f1 = idx (hp::id::filterType);
-                pv[1]->onClick(); pv[1]->onClick(); const int f2 = idx (hp::id::filterType);
-                nx[3]->onClick(); const int d1 = idx (hp::id::distType);
-                pv[4]->onClick(); const int s1 = idx (hp::id::satModel);
+                nx[2]->onClick(); const int f1 = idx (hp::id::filterType);
+                pv[2]->onClick(); pv[2]->onClick(); const int f2 = idx (hp::id::filterType);
+                nx[4]->onClick(); const int d1 = idx (hp::id::distType);
+                pv[5]->onClick(); const int s1 = idx (hp::id::satModel);
                 const int nF = (int) hp::filterTypeNames().size();
                 ok = f1 == (f0 + 1) % nF && f2 == (f0 - 1 + nF) % nF && d1 == d0 + 1 && s1 != s0;
                 check (ok, String::formatted ("edellinen / seuraava: suodin %d -> %d -> %d (%d tyyppiä), saro %d -> %d, saturaatio %d -> %d", f0, f1, f2, nF, d0, d1, s0, s1));
-                pv[1]->onClick(); nx[1]->onClick(); nx[1]->onClick();   // takaisin
+                pv[2]->onClick(); nx[2]->onClick(); nx[2]->onClick();   // takaisin
             }
             else check (false, String::formatted ("edellinen / seuraava -napit: %d / %d", (int) nx.size(), (int) pv.size()));
+        }
+
+        // teemat (release-haara): jokainen teema piirtyy; muutama kuva tarkistettavaksi
+        if (auto* he = dynamic_cast<HappoEditor*> (ed.get()))
+        {
+            const int was = hp::ui::theme();
+            for (int t = 0; t < hp::ui::numThemes(); ++t)
+            {
+                hp::ui::setTheme (t); he->applyTheme();
+                auto ti = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+                File ft = dir.getChildFile ("theme_" + String (hp::ui::themeName (t)).toLowerCase().replace (" ", "") + ".png");
+                ft.deleteFile();
+                if (auto os = ft.createOutputStream()) PNGImageFormat().writeImageToStream (ti, *os);
+            }
+            check (hp::ui::numThemes() == 18, "teemat: " + String (hp::ui::numThemes()) + " kpl, kuvat theme_*.png");
+            hp::ui::setTheme (was); he->applyTheme();
         }
 
         // LEDit päällä

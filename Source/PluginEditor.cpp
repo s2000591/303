@@ -1,41 +1,73 @@
 #include "PluginEditor.h"
 
 using namespace juce;
+namespace ui = hp::ui;
 
 namespace
 {
-const Colour bg (0xff1b1c1f), panel (0xff26282d), edge (0xff3a3d44), ink (0xffe8e4da),
-             dim (0xff8c8a84), yel (0xfff2c230), hot (0xffe8743b);
+// komponentin alueen paletti (properties "area"; -1 = perus)
+ui::Pal palOf (const Component& c)
+{
+    for (auto* p = &c; p != nullptr; p = p->getParentComponent())
+        if (p->getProperties().contains ("area")) return ui::area ((int) p->getProperties()["area"]);
+    return ui::base();
+}
+// paneelin pohja: hieman taustaa vaaleampi (vaaleassa teemassa tummempi)
+Colour panelOf (const ui::Pal& p) { return p.bg.interpolatedWith (p.dim, ui::light() ? 0.18f : 0.22f); }
 }
 
 // ---------------------------------------------------------------------------
-HappoLook::HappoLook()
+HappoLook::HappoLook() { refresh(); }
+
+void HappoLook::refresh()
 {
-    setColour (TooltipWindow::backgroundColourId, Colour (0xf0101114));
-    setColour (TooltipWindow::textColourId, ink);
-    setColour (TooltipWindow::outlineColourId, yel.withAlpha (0.6f));
-    setColour (Slider::textBoxTextColourId, ink);
-    setColour (Slider::textBoxOutlineColourId, Colours::transparentBlack);
-    setColour (Slider::textBoxBackgroundColourId, Colours::transparentBlack);
-    setColour (Label::textColourId, ink);
-    setColour (ComboBox::backgroundColourId, panel);
-    setColour (ComboBox::outlineColourId, edge);
-    setColour (ComboBox::textColourId, ink);
-    setColour (ComboBox::arrowColourId, yel);
-    setColour (PopupMenu::backgroundColourId, panel);
-    setColour (PopupMenu::textColourId, ink);
-    setColour (PopupMenu::highlightedBackgroundColourId, yel.withAlpha (0.25f));
-    setColour (PopupMenu::highlightedTextColourId, ink);
+    const auto& p = ui::base();
+    const auto panel = panelOf (p);
+    setColour (ResizableWindow::backgroundColourId, p.bg);
+    setColour (TooltipWindow::backgroundColourId, p.bg.withAlpha (0.96f));
+    setColour (TooltipWindow::textColourId, p.bright);
+    setColour (TooltipWindow::outlineColourId, p.mid.withAlpha (0.7f));
+    setColour (Slider::textBoxTextColourId, p.bright);
+    setColour (Slider::textBoxOutlineColourId, p.dim);
+    setColour (Slider::textBoxBackgroundColourId, p.bg);
+    setColour (Slider::textBoxHighlightColourId, p.mid.withAlpha (0.4f));
+    setColour (Label::textColourId, p.mid);
+    setColour (Label::textWhenEditingColourId, p.bright);
+    setColour (Label::backgroundWhenEditingColourId, p.bg);
+    setColour (Label::outlineWhenEditingColourId, p.mid);
+    setColour (TextEditor::textColourId, p.bright);
+    setColour (TextEditor::backgroundColourId, p.bg);
+    setColour (TextEditor::highlightColourId, p.mid.withAlpha (0.4f));
+    setColour (CaretComponent::caretColourId, p.bright);
+    setColour (ComboBox::backgroundColourId, p.bg);
+    setColour (ComboBox::outlineColourId, p.dim);
+    setColour (ComboBox::textColourId, p.bright);
+    setColour (ComboBox::arrowColourId, p.mid);
+    setColour (PopupMenu::backgroundColourId, p.bg);
+    setColour (PopupMenu::textColourId, p.mid);
+    setColour (PopupMenu::highlightedBackgroundColourId, p.dim);
+    setColour (PopupMenu::highlightedTextColourId, p.bright);
+    setColour (PopupMenu::headerTextColourId, p.bright);
     setColour (TextButton::buttonColourId, panel);
-    setColour (TextButton::buttonOnColourId, hot);
-    setColour (TextButton::textColourOffId, ink);
-    setColour (TextButton::textColourOnId, Colours::black);
+    setColour (TextButton::buttonOnColourId, p.mid);
+    setColour (TextButton::textColourOffId, p.mid);
+    setColour (TextButton::textColourOnId, p.bg);
     setColour (Slider::backgroundColourId, panel);
-    setColour (Slider::trackColourId, yel);
+    setColour (Slider::trackColourId, p.mid);
+    setColour (ScrollBar::thumbColourId, p.dim);
+}
+
+Typeface::Ptr HappoLook::getTypefaceForFont (const Font& f)
+{
+    // kaikki teksti (nimet, arvot, valikot, tooltipit) IBM Plex Monolla kuten Pumissa
+    if (f.getTypefaceName() == Font::getDefaultSansSerifFontName() || f.getTypefaceName() == Font::getDefaultMonospacedFontName())
+        return ui::monoTypeface (f.isBold());
+    return LookAndFeel_V4::getTypefaceForFont (f);
 }
 
 void HappoLook::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider& s)
 {
+    const auto p = palOf (s);
     const auto b = Rectangle<int> (x, y, w, h).toFloat().reduced (4.0f);
     const float r = jmin (b.getWidth(), b.getHeight()) * 0.5f;
     const auto c = b.getCentre();
@@ -44,7 +76,7 @@ void HappoLook::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float
 
     Path track;
     track.addCentredArc (c.x, c.y, r - 2, r - 2, 0.0f, start, end, true);
-    g.setColour (edge.withMultipliedAlpha (alpha));
+    g.setColour (p.dim.withMultipliedAlpha (alpha));
     g.strokePath (track, PathStrokeType (3.0f, PathStrokeType::curved, PathStrokeType::rounded));
 
     Path val;
@@ -52,30 +84,67 @@ void HappoLook::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float
     const bool bipolar = s.getMinimum() < 0 && s.getMaximum() > 0;
     const float from = bipolar ? (float) (start + (end - start) * s.valueToProportionOfLength (0.0)) : start;
     val.addCentredArc (c.x, c.y, r - 2, r - 2, 0.0f, jmin (from, ang), jmax (from, ang), true);
-    g.setColour (yel.withMultipliedAlpha (alpha));
+    if (p.colored && s.isEnabled())   // hehku kuten Pumin paneelien reunat
+        for (int i = 3; i >= 1; --i)
+        {
+            g.setColour (p.mid.withAlpha (0.07f * (float) (4 - i)));
+            g.strokePath (val, PathStrokeType (3.0f + 2.5f * (float) i, PathStrokeType::curved, PathStrokeType::rounded));
+        }
+    g.setColour (p.mid.withMultipliedAlpha (alpha));
     g.strokePath (val, PathStrokeType (3.0f, PathStrokeType::curved, PathStrokeType::rounded));
 
     const float kr = r - 7.0f;
-    g.setColour (Colour (0xff32353b).withMultipliedAlpha (alpha));
+    g.setColour (panelOf (p).withMultipliedAlpha (alpha));
     g.fillEllipse (c.x - kr, c.y - kr, kr * 2, kr * 2);
-    g.setColour (ink.withMultipliedAlpha (alpha));
+    g.setColour (p.dim.withMultipliedAlpha (alpha));
+    g.drawEllipse (c.x - kr, c.y - kr, kr * 2, kr * 2, 1.0f);
+    g.setColour (p.bright.withMultipliedAlpha (alpha));
     const Point<float> tip (c.x + (kr - 3) * std::sin (ang), c.y - (kr - 3) * std::cos (ang));
     g.drawLine ({ c.getPointOnCircumference (kr * 0.25f, ang), tip }, 2.0f);
 }
 
-void HappoLook::drawGroupComponentOutline (Graphics& g, int w, int h, const String& text, const Justification&, GroupComponent&)
+void HappoLook::drawGroupComponentOutline (Graphics& g, int w, int h, const String& text, const Justification&, GroupComponent& gc)
 {
-    auto b = Rectangle<int> (0, 0, w, h).toFloat().reduced (1.0f);
-    g.setColour (panel);
-    g.fillRoundedRectangle (b.withTrimmedTop (8), 6.0f);
-    g.setColour (edge);
-    g.drawRoundedRectangle (b.withTrimmedTop (8), 6.0f, 1.0f);
-    g.setFont (FontOptions (12.0f, Font::bold));
+    const auto p = palOf (gc);
+    auto b = Rectangle<int> (0, 0, w, h).toFloat().reduced (5.0f).withTrimmedTop (3.0f);
+    g.setColour (panelOf (p).withAlpha (ui::light() ? 0.5f : 0.35f));
+    g.fillRoundedRectangle (b, 4.0f);
+    ui::glowFrame (g, b, p.colored ? p.mid : p.dim, p.colored, 4.0f);
+    g.setFont (ui::mono (13.0f, true));
     const int tw = GlyphArrangement::getStringWidthInt (g.getCurrentFont(), text) + 12;
-    g.setColour (bg);
-    g.fillRect (10, 0, tw, 16);
-    g.setColour (yel);
-    g.drawText (text, 16, 0, tw, 16, Justification::centredLeft);
+    g.setColour (ui::base().bg);
+    g.fillRect (14, 0, tw, 16);
+    g.setColour (p.colored ? p.mid : p.mid);
+    g.drawText (text, 20, 0, tw, 16, Justification::centredLeft);
+}
+
+void HappoLook::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox& box)
+{
+    const auto p = palOf (box);
+    const auto r = Rectangle<int> (w, h).toFloat().reduced (0.5f);
+    g.setColour (p.bg);
+    g.fillRoundedRectangle (r, 3.0f);
+    g.setColour (box.hasKeyboardFocus (true) ? p.mid : p.dim);
+    g.drawRoundedRectangle (r, 3.0f, 1.0f);
+    Path arrow;
+    const float ax = (float) w - 14.0f, ay = (float) h * 0.5f;
+    arrow.addTriangle (ax - 4.5f, ay - 2.5f, ax + 4.5f, ay - 2.5f, ax, ay + 3.0f);
+    g.setColour (p.mid.withAlpha (box.isEnabled() ? 1.0f : 0.4f));
+    g.fillPath (arrow);
+    box.setColour (ComboBox::textColourId, p.bright);
+}
+
+void HappoLook::drawButtonBackground (Graphics& g, Button& b, const Colour&, bool over, bool down)
+{
+    const auto p = palOf (b);
+    const auto r = b.getLocalBounds().toFloat().reduced (0.5f);
+    const bool on = b.getToggleState();
+    g.setColour (on ? p.mid : down ? p.dim : over ? panelOf (p).interpolatedWith (p.dim, 0.5f) : panelOf (p));
+    g.fillRoundedRectangle (r, 3.0f);
+    g.setColour (on || over ? p.mid : p.dim);
+    g.drawRoundedRectangle (r, 3.0f, 1.0f);
+    b.setColour (TextButton::textColourOffId, over ? p.bright : p.mid);
+    b.setColour (TextButton::textColourOnId, p.bg);
 }
 
 // ---------------------------------------------------------------------------
@@ -85,33 +154,39 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
 
     for (auto* gr : { &gOsc, &gFilter, &gAmp, &gFlags, &gDist, &gOut, &gBand, &gEq, &gPhaser, &gComp, &gSat })
         addAndMakeVisible (*gr);
-    gOsc.setText ("OSKILLAATTORI");
-    gFilter.setText ("SUODIN");
+    gOsc.setText ("OSCILLATOR");
+    gFilter.setText ("FILTER");
     gAmp.setText ("VCA & SLIDE");
-    gFlags.setText ("303-LIPUT (MIDI)");
-    gDist.setText (hp::u8 ("SÄRÖ"));
-    gOut.setText ("ULOS");
-    gBand.setText (hp::u8 ("SÄRÖN KAISTA"));
+    gFlags.setText ("303 FLAGS (MIDI)");
+    gDist.setText ("DISTORTION");
+    gOut.setText ("OUTPUT");
+    gBand.setText ("DIST BAND");
     gEq.setText ("EQ");
     gPhaser.setText ("PHASER");
-    gComp.setText ("PURISTUS (MULTIBAND)");
-    gSat.setText ("SATURAATIO");
+    gComp.setText ("SQUASH (MULTIBAND)");
+    gSat.setText ("SATURATION");
+    // väriteemoissa jokainen osio saa oman korostusvärinsä (Pumin tapaan); ketjun vierekkäiset osat eri väreillä
+    setArea (gOsc, 0); setArea (gFilter, 1); setArea (gAmp, 2); setArea (gFlags, 3); setArea (gDist, 4); setArea (gOut, 5);
+    setArea (gBand, 5); setArea (gEq, 0); setArea (gPhaser, 3); setArea (gSat, 1); setArea (gComp, 2);
 
-    title.setText ("HAPPO", dontSendNotification);
-    title.setFont (FontOptions (26.0f, Font::bold));
-    title.setColour (Label::textColourId, yel);
-    addAndMakeVisible (title);
-
-    hint.setText (hp::u8 ("Slide-nuotti pohjassa = liuku seuraavaan nuottiin, gate auki · Aksenttinuotti tai kova velocity = aksentti · v" KH_VERSION),
+    hint.setText (hp::u8 ("Slide note = glide \xc2\xb7 Accent note = accent \xc2\xb7 v" KH_VERSION),
                   dontSendNotification);
-    hint.setFont (FontOptions (12.0f));
-    hint.setColour (Label::textColourId, dim);
+    hint.setFont (ui::mono (11.5f));
+    hint.setJustificationType (Justification::centredLeft);
     addAndMakeVisible (hint);
+
+    // teema (koneen asetus, kuten Pumissa)
+    for (int t = 0; t < ui::numThemes(); ++t) themeBox.addItem (ui::themeName (t), t + 1);
+    themeBox.setSelectedItemIndex (ui::theme(), dontSendNotification);
+    themeBox.setTooltip ("Colour theme (the same 18 themes as in Pum). Saved on this computer, not in presets or projects.");
+    themeBox.onChange = [this] { ui::setTheme (themeBox.getSelectedItemIndex()); applyTheme(); };
+    addAndMakeVisible (themeBox);
+    addStepper (themeBox);
 
     // presetit
     for (int i = 0; i < proc.getNumPrograms(); ++i)
         presetBox.addItem (proc.getProgramName (i), i + 1);
-    presetBox.setTextWhenNothingSelected ("Presetit");
+    presetBox.setTextWhenNothingSelected ("Presets");
     presetBox.onChange = [this]
     {
         if (const int id = presetBox.getSelectedId(); id > 0)
@@ -121,12 +196,13 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
     addStepper (presetBox);
 
     filterBox.addItemList (hp::filterTypeNames(), 1);
-    filterBox.setTooltip (hp::u8 ("Kumiankka = 303:n diodiporras. Villapaita = Pas-Isel. Katkarapu = Shrimpy. "
-                                  "Moog = transistoriporras, lämmin, basso ohenee resolla. SEM = pehmeä, LP-lovi-HP Luonne-nupilla. "
-                                  "MS-20 = kirkuu ja raapii. IR3109 = Junon silkkinen porras. Polivoks = rämisevä neuvostosuodin. "
-                                  "Wasp = hapan CMOS-surina. Steiner-Parker = aggressiivinen kirkuja. VCS3 = ohut, huojuva diodiporras. "
-                                  "Z-plane = vokaalimorph Luonne-nupilla. Serge = kapea, soiva kaistanpäästö. "
-                                  "MRG LPF/a = hapan 18 + 6 dB: resonanssi ohentaa bassoa, Drive (moduulin GAIN) kyllästyy nopeasti ja tuo sen takaisin."));
+    filterBox.setTooltip ("Rubber Duck = 303-style diode ladder. Wool Sweater = Pas-Isel style. Shrimp = Shrimpy style. "
+                          "Moog = transistor ladder: warm, bass thins out with resonance. SEM = soft, LP-notch-HP with the Character knob. "
+                          "MS-20 = screams and scrapes. IR3109 = the silky Juno ladder. Polivoks = rattling Soviet filter. "
+                          "Wasp = sour CMOS buzz. Steiner-Parker = aggressive screamer. VCS3 = thin, wobbly diode ladder. "
+                          "Z-plane = vowel morph with the Character knob. Serge = narrow, ringing band-pass. "
+                          "Plastic = deliberately early-2000s freeware digital filter for comparison. "
+                          "MRG LPF/a = sour 18 + 6 dB: resonance thins the bass, Drive (the module's GAIN) saturates quickly and brings it back.");
     filterAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, hp::id::filterType, filterBox);
     filterBox.onChange = [this] { updateEnablement(); };
     addAndMakeVisible (filterBox);
@@ -134,90 +210,97 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
 
     startBox.addItemList (hp::oscStartNames(), 1);
     startAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, hp::id::oscStart, startBox);
-    startBox.setTooltip (hp::u8 ("Oskillaattorin alkuvaihe uudella nuotilla (slide jatkaa aina). Vapaa = kuten 303, isku vaihtelee. "
-                                 "Reunasta = joka nuotti alkaa sahan reunasta: terävä ja aina samanlainen isku (psytrance-basso kickin perään). "
-                                 "Nollasta = pehmeä, napsuton alku, aina samanlainen."));
+    startBox.setTooltip ("Oscillator start phase on a new note (slides always continue). Free = like a 303, the attack varies. "
+                         "Edge = every note starts at the saw edge: sharp and always identical (psytrance bass after the kick). "
+                         "Zero = soft, click-free start, always identical.");
     addAndMakeVisible (startBox);
     addStepper (startBox);
 
     using namespace hp::id;
-    knob (wave, "Aalto");
+    knob (wave, "Wave");
     knob (sub, "Sub");
-    knob (tune, "Viritys");
+    knob (tune, "Tune");
     knob (cutoff, "Cutoff");
     knob (reso, "Reso");
     knob (envMod, "Env Mod");
     knob (decay, "Decay");
-    knob (accent, "Aksentti");
+    knob (accent, "Accent");
     knob (drive, "Drive");
-    knob (hp::id::acid, "Happo");
-    knob (keyTrack, "Seuranta");
-    knob (ampDecay, "VCA-decay");
-    knob (slideTime, "Slide-aika");
-    knob (slideKey, "Slide-nuotti", Slider::IncDecButtons);
-    knob (accentKey, "Aksenttinuotti", Slider::IncDecButtons);
-    knob (accentVel, "Aksentti-velocity", Slider::IncDecButtons);
-    knob (dist, hp::u8 ("Särö"));
-    knob (tone, hp::u8 ("Sävy"));
+    knob (hp::id::acid, "Acid");
+    knob (keyTrack, "Key Track");
+    knob (ampDecay, "VCA Decay");
+    knob (slideTime, "Slide Time");
+    knob (slideKey, "Slide note", Slider::IncDecButtons);
+    knob (accentKey, "Accent note", Slider::IncDecButtons);
+    knob (accentVel, "Accent velocity", Slider::IncDecButtons);
+    knob (dist, "Drive");
+    knob (tone, "Tone");
     knob (distMix, "Mix");
-    knob (volume, "Voimakkuus");
-    knob (bandFreq, "Kaista");
-    knob (bandFocus, "Fokus");
-    knob (eqLow, "Basso");
-    knob (eqMid, "Keski");
-    knob (eqHigh, "Kirkkaus");
-    knob (phAmount, hp::u8 ("Määrä"));
-    knob (phRate, "Nopeus");
+    knob (volume, "Volume");
+    knob (bandFreq, "Band");
+    knob (bandFocus, "Focus");
+    knob (eqLow, "Low");
+    knob (eqMid, "Mid");
+    knob (eqHigh, "High");
+    knob (phAmount, "Amount");
+    knob (phRate, "Rate");
     knob (phFeedback, "Feedback");
-    knob (mbSquash, "Puristus");
-    knob (mbScream, "Kiljunta");
-    knob (satDrive, hp::u8 ("Määrä"));
-    knob (satChar, "Luonne");
-    knob (satTone, hp::u8 ("Sävy"));
+    knob (mbSquash, "Squash");
+    knob (mbScream, "Scream");
+    knob (satDrive, "Amount");
+    knob (satChar, "Character");
+    knob (satTone, "Tone");
     knob (satMix, "Mix");
 
     distBox.addItemList (hp::distTypeNames(), 1);
     distAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, hp::id::distType, distBox);
-    distBox.setTooltip (hp::u8 ("RAT = 303:n klassikko. Overdrive = Tube Screamer: basso pysyy puhtaana, keskiä ajetaan. "
-                                "Fuzz = Big Muff: paksu ja kuoppainen. Taittaja = aaltotaittaja: metallinen, yläsävelet taittuvat. "
-                                "Bittimurska = näytetaajuus ja bitit alas (aliasointi on tarkoituksellista). "
-                                "Pedaalimallit: TS808 = Tube Screamer kytkennän mukaan (basso puhtaana, pehmeä). "
-                                "Big Muff = kaksi fuzz-astetta ja syvä keskikuoppa. DS-1 = kirkas ja kova. "
-                                "Distortion+ = raaka germaniumsärö. Fuzz Face = Sävy toimii biaksena: alhaalla ääni pätkii. "
-                                "Octavia = oktaavi ylös + fuzz. HM-2 = moottorisaha, Sävy nostaa bassoa ja yläkeskiä. "
-                                "Klon = puhdas sekoittuu säröön, basso säilyy."));
+    distBox.setTooltip ("RAT = the classic 303 pedal. Overdrive = Tube Screamer: the bass stays clean, the mids are driven. "
+                        "Fuzz = Big Muff: thick and scooped. Wavefolder = metallic, the overtones fold over. "
+                        "Bitcrusher = lower sample rate and bits (aliasing is intentional). "
+                        "Pedal models: TS808 = Tube Screamer after the circuit (clean bass, soft). "
+                        "Big Muff = two fuzz stages and a deep mid scoop. DS-1 = bright and hard. "
+                        "Distortion+ = raw germanium. Fuzz Face = Tone works as bias: at the bottom the sound sputters. "
+                        "Octavia = octave up + fuzz. HM-2 = chainsaw, Tone lifts the bass and upper mids. "
+                        "Klon = the clean signal blends into the drive, the bass stays.");
     addAndMakeVisible (distBox);
     addStepper (distBox);
     satBox.addItemList (hp::satModelNames(), 1);
     satAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, hp::id::satModel, satBox);
-    satBox.setTooltip (hp::u8 ("Särön jälkeen, ennen EQ:ta. Nauha = hystereesi ja esikorostus: diskantti puristuu ensin, basso pyöristyy "
-                               "(Luonne = alibias, rakeisempi). Putki = triodi, parilliset harmoniset (Luonne = biasin siirtymä ja notkahdus "
-                               "kovalla soitolla). Muuntaja = vain basso kyllästyy, diskantti puhdas (Luonne = jakotaajuus 60–300 Hz). "
-                               "Konsoli = hyvin lievä summausväri. Määrä ei nosta tasoa, vain säröä."));
+    satBox.setTooltip (hp::u8 ("After the distortion, before the EQ. Tape = hysteresis and pre-emphasis: the treble compresses first, the bass rounds off "
+                               "(Character = underbias, grainier). Tube = triode, even harmonics (Character = bias shift and sag "
+                               "when played hard). Transformer = only the bass saturates, the treble stays clean (Character = crossover 60\xe2\x80\x93" "300 Hz). "
+                               "Console = very subtle summing colour. Amount does not raise the level, only the saturation."));
     addAndMakeVisible (satBox);
     addStepper (satBox);
 
     auto tip = [this] (const char* pid, const char* t) { byId[pid]->slider.setTooltip (hp::u8 (t)); };
-    tip (cutoff, "Logaritminen: jokainen oktaavi vie yhtä paljon liikettä. 60 Hz – 5 kHz; Env Mod ja aksentti vievät tämän yli.");
-    tip (drive, "Suotimen oma drive. Herkkä: sopiva kohta riippuu suotimesta, resosta ja säröstä (esim. Katkarapu + kova särö: n. 30–70 %).");
-    tip (bandFreq, "Säröä ajavan kaistan keskitaajuus. Acidille hyvä alue on noin 400–800 Hz.");
-    tip (bandFocus, "0 = koko signaali säröön. Ylöspäin yhä enemmän pelkkä Kaista menee (korostettuna) säröön ja muu kulkee puhtaana rinnalla: basso pysyy tiukkana, keskialue kirkuu.");
+    tip (cutoff, "Logarithmic: every octave takes the same knob travel. 60 Hz \xe2\x80\x93 5 kHz; Env Mod and accent take it further.");
+    tip (drive, "The filter's own drive. Sensitive: the sweet spot depends on the filter, resonance and distortion (e.g. Shrimp + heavy distortion: about 30\xe2\x80\x93" "70 %).");
+    tip (bandFreq, "Centre frequency of the band that drives the distortion. Around 400\xe2\x80\x93" "800 Hz works well for acid.");
+    tip (bandFocus, "0 = the whole signal into the distortion. Turning up sends more and more of just the Band (emphasised) into the distortion while the rest passes clean alongside: the bass stays tight, the mids scream.");
     tip (eqLow, "Low shelf 120 Hz");
-    tip (eqMid, "Keskialue 800 Hz");
+    tip (eqMid, "Mid 800 Hz");
     tip (eqHigh, "High shelf 3.5 kHz");
-    tip (phAmount, "Phaserin määrä (syvyys ja mix samassa). 0 = pois.");
-    tip (phRate, "Pyyhkäisyn pituus tahdistettuna tempoon. Pyyhkäisy alkaa alhaalta tahdin alussa.");
-    tip (phFeedback, "Pieni = pehmeä, suuri = metallinen ja kirkuva.");
-    tip (mbSquash, "Kolmen kaistan kompressori (150 Hz / 2.5 kHz). Alussa vain liimaa (alaspäin), puolivälistä OTT-tyyppinen: myös hiljaiset hännät nousevat. 0 = pois.");
-    tip (mbScream, "Keski- ja yläkaista: − = resonanssipiikit painetaan alas, + = vain ylöspäin, jolloin kirkuna ja hännät tulevat esiin.");
+    tip (phAmount, "Phaser amount (depth and mix in one). 0 = off.");
+    tip (phRate, "Sweep length synced to the tempo. The sweep starts from the bottom at the start of the bar.");
+    tip (phFeedback, "Low = soft, high = metallic and screaming.");
+    tip (mbSquash, "Three-band compressor (150 Hz / 2.5 kHz). At first only glue (downward), from halfway OTT-style: quiet tails come up too. 0 = off.");
+    tip (mbScream, "Mid and high bands: \xe2\x88\x92 = resonant peaks pushed down, + = upward only, so the screams and tails come forward.");
+    tip (wave, "Morphs from saw to square.");
+    tip (sub, "Square one octave down (not on a real 303).");
+    tip (ampDecay, "VCA decay. Maximum = \xe2\x88\x9e (no decay).");
+    tip (slideKey, "MIDI note that acts as the 303 slide flag: hold it under a note and the next note glides. It does not sound itself.");
+    tip (accentKey, "MIDI note that acts as the 303 accent flag: a note that starts while it is held is accented. It does not sound itself.");
+    tip (accentVel, "Notes at or above this velocity are accented too. Off = only the accent note.");
+    tip (distMix, "0 = no distortion.");
 
-    byId[hp::id::acid]->slider.setTooltip (hp::u8 ("Luonne-nuppi. Villapaita: 0 = Pas-Isel, 1 = 303-henkinen. SEM: 1 = LP, puolivälissä lovi, 0 = HP. "
-                                                    "Z-plane: morph vokaalista A vokaaliin U. Muilla suotimilla ei käytössä."));
+    byId[hp::id::acid]->slider.setTooltip ("Character knob. Wool Sweater: 0 = Pas-Isel, 1 = 303-style acid. SEM: 1 = LP, notch halfway, 0 = HP. "
+                                           "Z-plane: morph from vowel A to vowel U. Not used by the other filters.");
 
     auto setupLearn = [this] (TextButton& b, int which)
     {
         b.setClickingTogglesState (true);
-        b.setTooltip (hp::u8 ("Paina ja soita nuotti: siitä tulee tämä lippunuotti"));
+        b.setTooltip ("Press and play a note: it becomes this flag note");
         b.onClick = [this, &b, which]
         {
             learnSlide.setToggleState (which == 1 && b.getToggleState(), dontSendNotification);
@@ -230,7 +313,26 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
     setupLearn (learnSlide, 1);
     setupLearn (learnAccent, 2);
 
+    // väriteemojen alueet: nupit, valikot ja napit oman osionsa värillä
+    {
+        auto put = [this] (int a, std::initializer_list<const char*> ids) { for (auto* i : ids) { setArea (byId[i]->slider, a); setArea (byId[i]->label, a); } };
+        put (0, { wave, sub, tune });             setArea (startBox, 0);
+        put (1, { cutoff, reso, envMod, decay, accent, drive, hp::id::acid, keyTrack }); setArea (filterBox, 1);
+        put (2, { ampDecay, slideTime });
+        put (3, { slideKey, accentKey, accentVel }); setArea (learnSlide, 3); setArea (learnAccent, 3);
+        put (4, { dist, tone, distMix });         setArea (distBox, 4);
+        put (5, { volume });
+        put (5, { bandFreq, bandFocus });
+        put (0, { eqLow, eqMid, eqHigh });
+        put (3, { phAmount, phRate, phFeedback });
+        put (1, { satDrive, satChar, satTone, satMix }); setArea (satBox, 1);
+        put (2, { mbSquash, mbScream });
+        for (auto& st : steppers)
+            if (st->box->getProperties().contains ("area"))
+                for (auto* b : { &st->prev, &st->next }) setArea (*b, (int) st->box->getProperties()["area"]);
+    }
     updateEnablement();
+    applyTheme();
     setSize (980, 870);
     startTimerHz (30);
 }
@@ -239,6 +341,25 @@ HappoEditor::~HappoEditor()
 {
     proc.learnWhich.store (0);
     setLookAndFeel (nullptr);
+}
+
+void HappoEditor::applyTheme()
+{
+    look.refresh();
+    themeBox.setSelectedItemIndex (ui::theme(), dontSendNotification);
+    const auto& b = ui::base();
+    hint.setColour (Label::textColourId, b.mid.interpolatedWith (b.dim, 0.35f));
+    for (auto& k : knobs)
+    {
+        const auto p = palOf (k->slider);
+        k->label.setColour (Label::textColourId, p.mid);
+        k->slider.setColour (Slider::textBoxTextColourId, p.bright);
+        k->slider.setColour (Slider::textBoxOutlineColourId, p.dim);
+        k->slider.setColour (Slider::textBoxBackgroundColourId, b.bg);
+        k->slider.lookAndFeelChanged();   // tekstilaatikko ja inc / dec -napit uusilla väreillä
+    }
+    sendLookAndFeelChange();
+    repaint();
 }
 
 HappoEditor::Knob& HappoEditor::knob (const char* pid, const String& name, Slider::SliderStyle style)
@@ -254,7 +375,7 @@ HappoEditor::Knob& HappoEditor::knob (const char* pid, const String& name, Slide
         k->slider.setTextBoxStyle (Slider::TextBoxBelow, false, 80, 16);
     k->label.setText (name, dontSendNotification);
     k->label.setJustificationType (Justification::centred);
-    k->label.setFont (FontOptions (13.0f));
+    k->label.setFont (ui::mono (12.5f));
     addAndMakeVisible (k->slider);
     addAndMakeVisible (k->label);
     k->att = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.apvts, pid, k->slider);
@@ -267,11 +388,11 @@ HappoEditor::Knob& HappoEditor::knob (const char* pid, const String& name, Slide
 void HappoEditor::updateEnablement()
 {
     const int ft = filterBox.getSelectedItemIndex();
-    // Luonne-nuppi: Villapaidan Happo, SEM:n LP-lovi-HP, Z-planen morph
+    // Character-nuppi: Villapaidan happo, SEM:n LP-lovi-HP, Z-planen morph
     const bool on = ft == hp::fVillapaita || ft == hp::fSem || ft == hp::fZPlane;
     byId[hp::id::acid]->slider.setEnabled (on);
     byId[hp::id::acid]->label.setAlpha (on ? 1.0f : 0.4f);
-    byId[hp::id::acid]->label.setText (ft == hp::fSem ? "LP-lovi-HP" : ft == hp::fZPlane ? "Morph" : "Happo", dontSendNotification);
+    byId[hp::id::acid]->label.setText (ft == hp::fSem ? "LP-Notch-HP" : ft == hp::fZPlane ? "Morph" : "Acid", dontSendNotification);
 }
 
 void HappoEditor::timerCallback()
@@ -301,13 +422,27 @@ void HappoEditor::timerCallback()
 
 void HappoEditor::paint (Graphics& g)
 {
-    g.fillAll (bg);
+    const auto& p = ui::base();
+    g.fillAll (p.bg);
+    // otsikko VT323:lla; väriteemoissa korostusväri ja hehku
+    const auto tc = p.colored ? p.acc[0] : p.bright;
+    g.setFont (ui::title (44.0f));
+    if (p.colored)
+    {
+        g.setColour (tc.withAlpha (0.18f));
+        for (auto d : { Point<int> (-1, 0), Point<int> (1, 0), Point<int> (0, -1), Point<int> (0, 1) })
+            g.drawText ("HAPPO", titleArea.translated (d.x, d.y), Justification::centredLeft);
+    }
+    g.setColour (tc);
+    g.drawText ("HAPPO", titleArea, Justification::centredLeft);
+    g.setColour (p.dim);
+    g.fillRect (12, titleArea.getBottom() + 3, getWidth() - 24, 1);
 }
 
 void HappoEditor::paintOverChildren (Graphics& g)
 {
     drawLed (g, slideLed, "SLIDE");
-    drawLed (g, accentLed, "AKS.");
+    drawLed (g, accentLed, "ACC");
 }
 
 void HappoEditor::drawLed (Graphics& g, const Led& l, const String& text)
@@ -327,8 +462,8 @@ void HappoEditor::drawLed (Graphics& g, const Led& l, const String& text)
     g.setColour (Colours::black.withAlpha (0.6f));
     g.drawEllipse (dot, 1.2f);
     if (l.lit) { g.setColour (Colours::white.withAlpha (0.55f)); g.fillEllipse (dot.reduced (6.5f).translated (-2.5f, -2.5f)); }
-    g.setColour (l.lit ? l.on : Colours::grey);
-    g.setFont (FontOptions (10.5f, Font::bold));
+    g.setColour (l.lit ? l.on : ui::base().mid);
+    g.setFont (ui::mono (10.5f, true));
     g.drawText (text, c.withTrimmedTop (21.0f).toNearestInt(), Justification::centredTop);
 }
 
@@ -356,8 +491,8 @@ void HappoEditor::addStepper (ComboBox& box)
     };
     st->prev.onClick = [step] { step (-1); };
     st->next.onClick = [step] { step (1); };
-    st->prev.setTooltip (hp::u8 ("Edellinen"));
-    st->next.setTooltip (hp::u8 ("Seuraava"));
+    st->prev.setTooltip ("Previous");
+    st->next.setTooltip ("Next");
     for (auto* b : { &st->prev, &st->next })
     {
         b->setConnectedEdges (b == &st->prev ? Button::ConnectedOnRight : Button::ConnectedOnLeft);
@@ -386,9 +521,11 @@ void HappoEditor::resized()
     using namespace hp::id;
     auto b = getLocalBounds().reduced (12);
     auto top = b.removeFromTop (36);
-    title.setBounds (top.removeFromLeft (140));
-    placeWithSteppers (presetBox, top.removeFromRight (260).reduced (0, 4));
-    hint.setBounds (top.reduced (8, 0));
+    titleArea = top.removeFromLeft (130);
+    placeWithSteppers (presetBox, top.removeFromRight (250).reduced (0, 5));
+    top.removeFromRight (10);
+    placeWithSteppers (themeBox, top.removeFromRight (170).reduced (0, 5));
+    hint.setBounds (top.reduced (6, 0));
     b.removeFromTop (6);
 
     const int rowH = 200;

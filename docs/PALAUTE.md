@@ -7,3 +7,17 @@ nekin kirjataan tähän). Kun kohta tehdään, merkitään versio perään.
 
 1. **Edellinen / seuraava -napit (◀ ▶)** valikoiden viereen, ainakin suotimen ja särötyypin valintaan, jotta
    vaihtoehdot voi käydä läpi korvalla nopeasti (vrt. Juniper v0.6.0). Idea, ei vielä toteutettu.
+
+## 7.12.2026: julkaisuhaara (release)
+
+Käyttäjä: "tee haposta oma haara, johon tulee julkaistava versio, tekstit englanniksi, pumin teemamoottori, pyöreät säätimet
+edelleen". **Tehty release-haaraan, v1.0.0:**
+- Tekstit englanniksi: parametrien nimet (DAW näkee nämä), valikot, presetit, osiot, tooltipit ja README (suomenkielinen
+  README siirretty docs/README-fi.md). Parametrien tunnisteet (id) ennallaan, joten vanhat projektit ja automaatiot toimivat.
+  Omat nimet käännetty: Kumiankka = Rubber Duck, Villapaita = Wool Sweater, Katkarapu = Shrimp, Muovi = Plastic, Happo-nuppi = Character / Acid.
+- Pumin teemamoottori (Source/ui/Theme.h/.cpp, kopio Pumin v0.43:n paletteista): 18 teemaa, väriteemoissa osioille omat
+  korostusvärit ja hehkuvat reunat, IBM Plex Mono ja VT323 kuten Pumissa. Teema on koneen asetus (Happo.settings), valinta
+  otsikkorivillä ◀ ▶ -napein.
+- Pyöreät nupit säilyivät, piirretään teeman väreillä (väriteemoissa arvokaari hehkuu).
+- Julkaisu: workflow tekee GitHub-julkaisun vain mainista, joten release-haara tuottaa vain build-artefaktin. Julkaisu
+  tehdään, kun käyttäjä päättää (esim. haara mainiin tai workflowiin release-haara).

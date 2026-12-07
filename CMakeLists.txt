@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Happo VERSION 0.7.0)
+project(Happo VERSION 1.0.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -30,9 +30,17 @@ juce_add_plugin(Happo
     VST3_CATEGORIES Instrument Synth
     FORMATS VST3 Standalone)
 
+# fontit (SIL OFL, samat kuin Pumissa): IBM Plex Mono ja VT323
+juce_add_binary_data(HappoFonts SOURCES
+    Resources/IBMPlexMono-Regular.ttf
+    Resources/IBMPlexMono-Medium.ttf
+    Resources/VT323-Regular.ttf)
+set_target_properties(HappoFonts PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 target_sources(Happo PRIVATE
     Source/PluginProcessor.cpp
-    Source/PluginEditor.cpp)
+    Source/PluginEditor.cpp
+    Source/ui/Theme.cpp)
 target_include_directories(Happo PRIVATE lib/kirjasto/include)
 
 target_compile_definitions(Happo PUBLIC
@@ -44,6 +52,7 @@ target_compile_definitions(Happo PUBLIC
 
 target_link_libraries(Happo
     PRIVATE
+        HappoFonts
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -56,11 +65,12 @@ if(HP_BUILD_TESTS)
     target_sources(RenderTest PRIVATE
         tests/RenderTest.cpp
         Source/PluginProcessor.cpp
-        Source/PluginEditor.cpp)
+        Source/PluginEditor.cpp
+        Source/ui/Theme.cpp)
     target_include_directories(RenderTest PRIVATE Source lib/kirjasto/include)
     target_compile_definitions(RenderTest PRIVATE
         JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 HP_NO_PLUGIN_ENTRY=1 KH_VERSION="${PROJECT_VERSION}")
     target_link_libraries(RenderTest PRIVATE
-        juce::juce_audio_utils juce::juce_dsp
+        HappoFonts juce::juce_audio_utils juce::juce_dsp
         juce::juce_recommended_config_flags)
 endif()
