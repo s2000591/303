@@ -40,6 +40,11 @@ private:
     Knob& knob (const char* pid, const juce::String& name, juce::Slider::SliderStyle style = juce::Slider::RotaryHorizontalVerticalDrag);
     void placeRow (juce::Rectangle<int> area, std::initializer_list<Knob*> ks);
     void updateEnablement();
+    // v0.7.0: edellinen / seuraava -napit valikon viereen (käyttäjä 5.12. / 7.12.): vaihtoehdot läpi korvalla nopeasti
+    struct Stepper { juce::ComboBox* box; juce::TextButton prev { juce::String::fromUTF8 ("\xe2\x97\x80") }, next { juce::String::fromUTF8 ("\xe2\x96\xb6") }; };
+    std::vector<std::unique_ptr<Stepper>> steppers;
+    void addStepper (juce::ComboBox& box);
+    void placeWithSteppers (juce::ComboBox& box, juce::Rectangle<int> r);
 
     HappoProcessor& proc;
     HappoLook look;

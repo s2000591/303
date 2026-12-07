@@ -118,6 +118,7 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
             proc.setCurrentProgram (id - 1);
     };
     addAndMakeVisible (presetBox);
+    addStepper (presetBox);
 
     filterBox.addItemList (hp::filterTypeNames(), 1);
     filterBox.setTooltip (hp::u8 ("Kumiankka = 303:n diodiporras. Villapaita = Pas-Isel. Katkarapu = Shrimpy. "
@@ -129,6 +130,7 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
     filterAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, hp::id::filterType, filterBox);
     filterBox.onChange = [this] { updateEnablement(); };
     addAndMakeVisible (filterBox);
+    addStepper (filterBox);
 
     startBox.addItemList (hp::oscStartNames(), 1);
     startAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, hp::id::oscStart, startBox);
@@ -136,6 +138,7 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
                                  "Reunasta = joka nuotti alkaa sahan reunasta: terävä ja aina samanlainen isku (psytrance-basso kickin perään). "
                                  "Nollasta = pehmeä, napsuton alku, aina samanlainen."));
     addAndMakeVisible (startBox);
+    addStepper (startBox);
 
     using namespace hp::id;
     knob (wave, "Aalto");
@@ -184,6 +187,7 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
                                 "Octavia = oktaavi ylös + fuzz. HM-2 = moottorisaha, Sävy nostaa bassoa ja yläkeskiä. "
                                 "Klon = puhdas sekoittuu säröön, basso säilyy."));
     addAndMakeVisible (distBox);
+    addStepper (distBox);
     satBox.addItemList (hp::satModelNames(), 1);
     satAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, hp::id::satModel, satBox);
     satBox.setTooltip (hp::u8 ("Särön jälkeen, ennen EQ:ta. Nauha = hystereesi ja esikorostus: diskantti puristuu ensin, basso pyöristyy "
@@ -191,6 +195,7 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
                                "kovalla soitolla). Muuntaja = vain basso kyllästyy, diskantti puhdas (Luonne = jakotaajuus 60–300 Hz). "
                                "Konsoli = hyvin lievä summausväri. Määrä ei nosta tasoa, vain säröä."));
     addAndMakeVisible (satBox);
+    addStepper (satBox);
 
     auto tip = [this] (const char* pid, const char* t) { byId[pid]->slider.setTooltip (hp::u8 (t)); };
     tip (cutoff, "Logaritminen: jokainen oktaavi vie yhtä paljon liikettä. 60 Hz – 5 kHz; Env Mod ja aksentti vievät tämän yli.");
@@ -338,13 +343,51 @@ void HappoEditor::placeRow (Rectangle<int> area, std::initializer_list<Knob*> ks
     }
 }
 
+void HappoEditor::addStepper (ComboBox& box)
+{
+    auto st = std::make_unique<Stepper>();
+    st->box = &box;
+    auto step = [&box] (int d)
+    {
+        const int n = box.getNumItems();
+        if (n <= 0) return;
+        const int cur = box.getSelectedItemIndex();
+        box.setSelectedItemIndex (cur < 0 ? (d > 0 ? 0 : n - 1) : (cur + d + n) % n, sendNotificationSync);   // kiertää ympäri
+    };
+    st->prev.onClick = [step] { step (-1); };
+    st->next.onClick = [step] { step (1); };
+    st->prev.setTooltip (hp::u8 ("Edellinen"));
+    st->next.setTooltip (hp::u8 ("Seuraava"));
+    for (auto* b : { &st->prev, &st->next })
+    {
+        b->setConnectedEdges (b == &st->prev ? Button::ConnectedOnRight : Button::ConnectedOnLeft);
+        b->setWantsKeyboardFocus (false);
+        addAndMakeVisible (*b);
+    }
+    steppers.push_back (std::move (st));
+}
+
+// valikko + ◀ ▶ samaan tilaan (napit oikealle, valikko kapenee)
+void HappoEditor::placeWithSteppers (ComboBox& box, Rectangle<int> r)
+{
+    for (auto& st : steppers)
+        if (st->box == &box)
+        {
+            const int w = jlimit (16, 22, r.getHeight());
+            st->next.setBounds (r.removeFromRight (w));
+            st->prev.setBounds (r.removeFromRight (w));
+            r.removeFromRight (3);
+        }
+    box.setBounds (r);
+}
+
 void HappoEditor::resized()
 {
     using namespace hp::id;
     auto b = getLocalBounds().reduced (12);
     auto top = b.removeFromTop (36);
     title.setBounds (top.removeFromLeft (140));
-    presetBox.setBounds (top.removeFromRight (220).reduced (0, 4));
+    placeWithSteppers (presetBox, top.removeFromRight (260).reduced (0, 4));
     hint.setBounds (top.reduced (8, 0));
     b.removeFromTop (6);
 
@@ -363,11 +406,11 @@ void HappoEditor::resized()
     {
         auto o = inner (gOsc, row1.removeFromLeft (250));
         placeRow (o.withTrimmedTop (36).withHeight (110), { byId[wave], byId[sub], byId[tune] });
-        startBox.setBounds (o.withTrimmedTop (152).withHeight (20).reduced (4, 0));
+        placeWithSteppers (startBox, o.withTrimmedTop (152).withHeight (20).reduced (4, 0));
         row1.removeFromLeft (10);
         auto f = inner (gFilter, row1);
         auto head = f.removeFromTop (28);
-        filterBox.setBounds (head.removeFromLeft (200).reduced (0, 2));
+        placeWithSteppers (filterBox, head.removeFromLeft (250).reduced (0, 2));
         f.removeFromTop (8);
         placeRow (f.withHeight (110), { byId[cutoff], byId[reso], byId[envMod], byId[decay], byId[accent],
                                          byId[drive], byId[hp::id::acid], byId[keyTrack] });
@@ -401,7 +444,7 @@ void HappoEditor::resized()
         row2.removeFromRight (10);
 
         auto d = inner (gDist, row2);
-        distBox.setBounds (d.removeFromTop (34).reduced (4, 4));
+        placeWithSteppers (distBox, d.removeFromTop (34).reduced (4, 4));
         placeRow (d.withTrimmedTop (2).withHeight (110), { byId[dist], byId[tone], byId[distMix] });
     }
     b.removeFromTop (10);
@@ -422,7 +465,7 @@ void HappoEditor::resized()
     {
         auto row4 = b.removeFromTop (rowH - 30);
         auto r = inner (gSat, row4.removeFromLeft (610));
-        satBox.setBounds (r.removeFromLeft (150).withTrimmedTop (52).withHeight (26).reduced (4, 0));
+        placeWithSteppers (satBox, r.removeFromLeft (150).withTrimmedTop (52).withHeight (26).reduced (4, 0));
         placeRow (r.withTrimmedTop (14).withHeight (110), { byId[satDrive], byId[satChar], byId[satTone], byId[satMix] });
         row4.removeFromLeft (10);
         r = inner (gComp, row4);

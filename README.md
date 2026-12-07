@@ -115,6 +115,8 @@ Suotimet ja särö ajetaan 2× ylinäytteistettynä; viive (30 näytettä) ilmoi
 
 ## Muutokset
 
+- **7.12.2026, v0.7.0:** edellinen / seuraava -napit (◀ ▶) kaikkien valikoiden viereen: presetit, suodin, alkuvaihe,
+  särö ja saturaatio. Vaihtoehdot kiertävät ympäri, joten ne voi käydä läpi korvalla.
 - **5.12.2026, v0.6.4:** kirjaston suodin- ja efektiparannukset (kirjasto 1911dc1, mittaukset kirjaston
   `docs/suotimien-parannus.md`). **IR3109, Polivoks, Wasp, Steiner-Parker ja VCS3** uudelleen rakennettu: viritys ja
   resonanssi pysyvät koko alueella, laskostuminen pienempi (VCS3 ja Polivoks 4x-ylinäytteistettyinä, Z-plane 2x).

@@ -251,6 +251,31 @@ int main (int argc, char** argv)
         f.deleteFile();
         if (auto os = f.createOutputStream()) PNGImageFormat().writeImageToStream (img, *os);
 
+        // v0.7.0: ◀ ▶ -napit (luontijärjestys: preset, suodin, alkuvaihe, särö, saturaatio); kiertää ympäri
+        {
+            std::vector<TextButton*> nx, pv;
+            for (auto* c : ed->getChildren()) if (auto* b = dynamic_cast<TextButton*> (c))
+            {
+                if (b->getButtonText() == String::fromUTF8 ("\xe2\x96\xb6")) nx.push_back (b);
+                if (b->getButtonText() == String::fromUTF8 ("\xe2\x97\x80")) pv.push_back (b);
+            }
+            auto idx = [&] (const char* id) { auto* p = dynamic_cast<AudioParameterChoice*> (proc.apvts.getParameter (id)); return p ? p->getIndex() : -1; };
+            const int f0 = idx (hp::id::filterType), d0 = idx (hp::id::distType), s0 = idx (hp::id::satModel);
+            bool ok = nx.size() == 5 && pv.size() == 5;
+            if (ok)
+            {
+                nx[1]->onClick(); const int f1 = idx (hp::id::filterType);
+                pv[1]->onClick(); pv[1]->onClick(); const int f2 = idx (hp::id::filterType);
+                nx[3]->onClick(); const int d1 = idx (hp::id::distType);
+                pv[4]->onClick(); const int s1 = idx (hp::id::satModel);
+                const int nF = (int) hp::filterTypeNames().size();
+                ok = f1 == (f0 + 1) % nF && f2 == (f0 - 1 + nF) % nF && d1 == d0 + 1 && s1 != s0;
+                check (ok, String::formatted ("edellinen / seuraava: suodin %d -> %d -> %d (%d tyyppiä), saro %d -> %d, saturaatio %d -> %d", f0, f1, f2, nF, d0, d1, s0, s1));
+                pv[1]->onClick(); nx[1]->onClick(); nx[1]->onClick();   // takaisin
+            }
+            else check (false, String::formatted ("edellinen / seuraava -napit: %d / %d", (int) nx.size(), (int) pv.size()));
+        }
+
         // LEDit päällä
         proc.ledSlide.store (true); proc.ledAccent.store (true);
         if (auto* he = dynamic_cast<HappoEditor*> (ed.get())) he->pollNow();
