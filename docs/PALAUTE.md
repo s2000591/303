@@ -21,3 +21,10 @@ edelleen". **Tehty release-haaraan, v1.0.0:**
 - Pyöreät nupit säilyivät, piirretään teeman väreillä (väriteemoissa arvokaari hehkuu).
 - Julkaisu: workflow tekee GitHub-julkaisun vain mainista, joten release-haara tuottaa vain build-artefaktin. Julkaisu
   tehdään, kun käyttäjä päättää (esim. haara mainiin tai workflowiin release-haara).
+- 7.12.2026: julkaisunimi **Vinegar** (käyttäjän valinta; ei löytynyt samannimistä syntikkaa, vain Pianobookin samplepaketti
+  "Plastic Vinegar"). PRODUCT_NAME Vinegar, PLUGIN_CODE Vng1 (eri kuin mainin Happo Hpo1, joten molemmat voivat olla
+  asennettuina rinnakkain; Happo-projektit eivät avaudu Vinegarilla). Asetukset: Vinegar.settings. Workflow: Vinegar.vst3 /
+  Vinegar.exe / Vinegar-v*-Windows.zip. CMaken kohde ja project() ovat yhä Happo.
+- 7.12.2026: **vektorinupit** (käyttäjä valitsi luonnoksista "vector"): ohut rengas, 21 asteikon ruksia (palavat arvoon asti,
+  väriteemoissa hehkuen), osoitin pisteenä renkaalla, arvo ja yksikkö nupin sisällä (ei erillistä arvolaatikkoa).
+  Tuplaklikkaus = oletusarvo. Arvon kirjoittaminen näppäimistöllä jäi pois (ei tekstilaatikkoa).

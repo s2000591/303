@@ -18,7 +18,7 @@ FetchContent_MakeAvailable(JUCE)
 
 juce_add_plugin(Happo
     COMPANY_NAME "s2000591"
-    PRODUCT_NAME "Happo"
+    PRODUCT_NAME "Vinegar"
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT FALSE
@@ -26,7 +26,7 @@ juce_add_plugin(Happo
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
     COPY_PLUGIN_AFTER_BUILD FALSE
     PLUGIN_MANUFACTURER_CODE S2k5
-    PLUGIN_CODE Hpo1
+    PLUGIN_CODE Vng1
     VST3_CATEGORIES Instrument Synth
     FORMATS VST3 Standalone)
 

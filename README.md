@@ -1,9 +1,9 @@
-# Happo
+# Vinegar
 
 A small 303-style bass synth (VST3 + Standalone, Windows) — free.
 One voice, no sequencer: you play the lines from your DAW, and the 303 slide and accent flags are given with reserved MIDI notes.
 
-![Happo, NEON theme](docs/happo-neon.png)
+![Vinegar, NEON theme](docs/vinegar-neon.png)
 
 ## Features
 
@@ -16,7 +16,8 @@ One voice, no sequencer: you play the lines from your DAW, and the 303 slide and
   Octavia, HM-2, Klon), with a **Dist Band** that sends only a chosen frequency band into the distortion — the bass stays tight, the mids scream.
 - **Saturation** (Tape, Tube, Transformer, Console), 3-band **EQ**, tempo-synced **phaser** and a two-knob **multiband compressor** (Squash / Scream).
 - 37 presets, ◀ ▶ buttons on every menu to audition the options quickly.
-- **18 colour themes** (the same theme engine as in the Pum drum synth); the theme is saved on your computer.
+- **18 colour themes**; the theme is saved on your computer.
+- **Vector knobs**: the value is shown inside the knob; drag to turn, double-click for the default value.
 - Safety chain at the end: DC blocker, −1 dBFS limiter, clipper. Filters and distortion run 2× oversampled.
 
 ## Signal chain
@@ -25,7 +26,7 @@ Oscillator → filter → VCA → dist band → distortion → saturation → EQ
 
 ## Slide and accent (303 flags)
 
-On a 303 every sequencer step had a slide and an accent flag. In Happo these are notes that do not sound:
+On a 303 every sequencer step had a slide and an accent flag. In Vinegar these are notes that do not sound:
 
 - **Slide note** (default 12 = C-1 in Cubase naming): if it is held at any point during a note, the gate stays open and the
   **next** note glides into it without retriggering the envelopes. Draw the slide note under the note the glide starts from.
@@ -49,7 +50,7 @@ accents push the cutoff higher note by note. The more resonance, the slower it d
 - **Character** is used by Wool Sweater (0 = Pas-Isel, 1 = 303-style acid), SEM (LP → notch → HP) and Z-plane (vowel A → U).
 - Changing presets does not change the slide / accent notes or the velocity limit.
 - Latency: 100 samples (reported to the host).
-- Filter and pedal names refer to the hardware that inspired the models; Happo is not affiliated with their makers.
+- Filter and pedal names refer to the hardware that inspired the models; Vinegar is not affiliated with their makers.
 
 ## Building
 
@@ -66,4 +67,4 @@ cmake --build build --config Release --target RenderTest
 
 Fonts: IBM Plex Mono and VT323 (SIL Open Font License, see `Resources/`). Built with JUCE.
 
-Finnish documentation and the full change history: [docs/README-fi.md](docs/README-fi.md).
+Vinegar started life as *Happo* (Finnish for "acid"). Finnish documentation and the full change history: [docs/README-fi.md](docs/README-fi.md).

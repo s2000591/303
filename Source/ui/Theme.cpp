@@ -62,7 +62,7 @@ std::unique_ptr<juce::PropertiesFile>& settings()
     if (! f)
     {
         juce::PropertiesFile::Options o;
-        o.applicationName = "Happo"; o.filenameSuffix = "settings"; o.folderName = "Happo";
+        o.applicationName = "Vinegar"; o.filenameSuffix = "settings"; o.folderName = "Vinegar";
         o.osxLibrarySubFolder = "Application Support";
         f = std::make_unique<juce::PropertiesFile> (o);
     }

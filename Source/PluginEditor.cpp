@@ -65,42 +65,70 @@ Typeface::Ptr HappoLook::getTypefaceForFont (const Font& f)
     return LookAndFeel_V4::getTypefaceForFont (f);
 }
 
+// Vektorinuppi (käyttäjä 7.12.2026: "tee vector"): oskilloskooppimainen ohut rengas, asteikon ruksit, arvo nupin sisällä.
+// Ruksit palavat arvoon asti (kaksisuuntaisissa keskeltä), väriteemoissa hehkuen; osoitin on piste renkaalla.
 void HappoLook::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider& s)
 {
     const auto p = palOf (s);
-    const auto b = Rectangle<int> (x, y, w, h).toFloat().reduced (4.0f);
-    const float r = jmin (b.getWidth(), b.getHeight()) * 0.5f;
+    const auto b = Rectangle<int> (x, y, w, h).toFloat().reduced (2.0f);
+    const float R = jmin (b.getWidth(), b.getHeight()) * 0.5f;
     const auto c = b.getCentre();
     const float ang = start + pos * (end - start);
     const float alpha = s.isEnabled() ? 1.0f : 0.35f;
-
-    Path track;
-    track.addCentredArc (c.x, c.y, r - 2, r - 2, 0.0f, start, end, true);
-    g.setColour (p.dim.withMultipliedAlpha (alpha));
-    g.strokePath (track, PathStrokeType (3.0f, PathStrokeType::curved, PathStrokeType::rounded));
-
-    Path val;
-    // kaksisuuntaiset (min < 0 < max) piirtyvät keskeltä
     const bool bipolar = s.getMinimum() < 0 && s.getMaximum() > 0;
-    const float from = bipolar ? (float) (start + (end - start) * s.valueToProportionOfLength (0.0)) : start;
-    val.addCentredArc (c.x, c.y, r - 2, r - 2, 0.0f, jmin (from, ang), jmax (from, ang), true);
-    if (p.colored && s.isEnabled())   // hehku kuten Pumin paneelien reunat
+    const float from = bipolar ? (float) s.valueToProportionOfLength (0.0) : 0.0f;
+    const float lo = jmin (from, pos), hi = jmax (from, pos);
+    const bool glow = p.colored && s.isEnabled();
+
+    // asteikko: 21 ruksia, joka viides pidempi
+    const int n = 20;
+    for (int i = 0; i <= n; ++i)
+    {
+        const float v = (float) i / (float) n, a = start + v * (end - start);
+        const bool on = v >= lo - 1.0e-4f && v <= hi + 1.0e-4f && hi - lo > 1.0e-4f;
+        const float r0 = R - 7.0f, r1 = (i % 5 == 0) ? R : R - 3.5f;
+        const Line<float> ln (c.getPointOnCircumference (r0, a), c.getPointOnCircumference (r1, a));
+        if (on && glow) { g.setColour (p.mid.withAlpha (0.22f)); g.drawLine (ln, 3.5f); }
+        g.setColour ((on ? p.mid : p.dim).withMultipliedAlpha (alpha));
+        g.drawLine (ln, on ? 1.4f : 1.0f);
+    }
+    // rengas
+    const float rr = R - 11.0f;
+    if (glow)
         for (int i = 3; i >= 1; --i)
         {
-            g.setColour (p.mid.withAlpha (0.07f * (float) (4 - i)));
-            g.strokePath (val, PathStrokeType (3.0f + 2.5f * (float) i, PathStrokeType::curved, PathStrokeType::rounded));
+            g.setColour (p.mid.withAlpha (0.06f * (float) (4 - i)));
+            g.drawEllipse (c.x - rr, c.y - rr, rr * 2, rr * 2, 1.0f + 2.2f * (float) i);
         }
-    g.setColour (p.mid.withMultipliedAlpha (alpha));
-    g.strokePath (val, PathStrokeType (3.0f, PathStrokeType::curved, PathStrokeType::rounded));
-
-    const float kr = r - 7.0f;
-    g.setColour (panelOf (p).withMultipliedAlpha (alpha));
-    g.fillEllipse (c.x - kr, c.y - kr, kr * 2, kr * 2);
-    g.setColour (p.dim.withMultipliedAlpha (alpha));
-    g.drawEllipse (c.x - kr, c.y - kr, kr * 2, kr * 2, 1.0f);
+    g.setColour ((s.isMouseOverOrDragging() ? p.bright : p.mid).withMultipliedAlpha (alpha));
+    g.drawEllipse (c.x - rr, c.y - rr, rr * 2, rr * 2, 1.2f);
+    // osoitin: piste renkaalla
+    const auto dot = c.getPointOnCircumference (rr, ang);
+    if (glow) { g.setColour (p.bright.withAlpha (0.3f)); g.fillEllipse (Rectangle<float> (9.0f, 9.0f).withCentre (dot)); }
     g.setColour (p.bright.withMultipliedAlpha (alpha));
-    const Point<float> tip (c.x + (kr - 3) * std::sin (ang), c.y - (kr - 3) * std::cos (ang));
-    g.drawLine ({ c.getPointOnCircumference (kr * 0.25f, ang), tip }, 2.0f);
+    g.fillEllipse (Rectangle<float> (5.5f, 5.5f).withCentre (dot));
+    // arvo sisällä: luku isolla, yksikkö pienellä alla ("400 Hz" -> "400" / "Hz")
+    auto txt = s.getTextFromValue (s.getValue());
+    String num = txt, unit;
+    if (const int sp = txt.lastIndexOfChar (' '); sp > 0 && txt.substring (sp + 1).containsOnly ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ%"))
+        { num = txt.substring (0, sp); unit = txt.substring (sp + 1); }
+    const float tw = rr * 1.7f;
+    auto fit = [&] (const String& t, float hgt, bool med)
+    {
+        auto f = ui::mono (hgt, med);
+        while (f.getHeight() > 8.0f && GlyphArrangement::getStringWidth (f, t) > tw) f = ui::mono (f.getHeight() - 0.5f, med);
+        return f;
+    };
+    g.setColour (p.bright.withMultipliedAlpha (alpha));
+    g.setFont (fit (num, jmin (15.0f, rr * 0.55f), true));
+    const float lineH = g.getCurrentFont().getHeight();
+    g.drawText (num, Rectangle<float> (tw, lineH).withCentre ({ c.x, c.y - (unit.isEmpty() ? 0.0f : 5.0f) }), Justification::centred, false);
+    if (unit.isNotEmpty())
+    {
+        g.setColour (p.mid.withMultipliedAlpha (alpha));
+        g.setFont (ui::mono (11.0f));
+        g.drawText (unit, Rectangle<float> (tw, 12.0f).withCentre ({ c.x, c.y + 9.0f }), Justification::centred, false);
+    }
 }
 
 void HappoLook::drawGroupComponentOutline (Graphics& g, int w, int h, const String& text, const Justification&, GroupComponent& gc)
@@ -178,7 +206,7 @@ HappoEditor::HappoEditor (HappoProcessor& p) : AudioProcessorEditor (p), proc (p
     // teema (koneen asetus, kuten Pumissa)
     for (int t = 0; t < ui::numThemes(); ++t) themeBox.addItem (ui::themeName (t), t + 1);
     themeBox.setSelectedItemIndex (ui::theme(), dontSendNotification);
-    themeBox.setTooltip ("Colour theme (the same 18 themes as in Pum). Saved on this computer, not in presets or projects.");
+    themeBox.setTooltip ("Colour theme. Saved on this computer, not in presets or projects.");
     themeBox.onChange = [this] { ui::setTheme (themeBox.getSelectedItemIndex()); applyTheme(); };
     addAndMakeVisible (themeBox);
     addStepper (themeBox);
@@ -372,13 +400,19 @@ HappoEditor::Knob& HappoEditor::knob (const char* pid, const String& name, Slide
         k->slider.setIncDecButtonsMode (Slider::incDecButtonsDraggable_Vertical);
     }
     else
-        k->slider.setTextBoxStyle (Slider::TextBoxBelow, false, 80, 16);
+    {
+        k->slider.setTextBoxStyle (Slider::NoTextBox, false, 0, 0);   // arvo piirretään nupin sisään (vektorinuppi)
+        k->slider.setPopupDisplayEnabled (false, false, nullptr);
+    }
     k->label.setText (name, dontSendNotification);
     k->label.setJustificationType (Justification::centred);
     k->label.setFont (ui::mono (12.5f));
     addAndMakeVisible (k->slider);
     addAndMakeVisible (k->label);
     k->att = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.apvts, pid, k->slider);
+    if (style != Slider::IncDecButtons)
+        if (auto* prm = proc.apvts.getParameter (pid))   // tuplaklikkaus = oletusarvo
+            k->slider.setDoubleClickReturnValue (true, prm->convertFrom0to1 (prm->getDefaultValue()));
     auto& ref = *k;
     byId[pid] = k.get();
     knobs.push_back (std::move (k));
@@ -431,10 +465,10 @@ void HappoEditor::paint (Graphics& g)
     {
         g.setColour (tc.withAlpha (0.18f));
         for (auto d : { Point<int> (-1, 0), Point<int> (1, 0), Point<int> (0, -1), Point<int> (0, 1) })
-            g.drawText ("HAPPO", titleArea.translated (d.x, d.y), Justification::centredLeft);
+            g.drawText ("VINEGAR", titleArea.translated (d.x, d.y), Justification::centredLeft);
     }
     g.setColour (tc);
-    g.drawText ("HAPPO", titleArea, Justification::centredLeft);
+    g.drawText ("VINEGAR", titleArea, Justification::centredLeft);
     g.setColour (p.dim);
     g.fillRect (12, titleArea.getBottom() + 3, getWidth() - 24, 1);
 }
@@ -521,7 +555,7 @@ void HappoEditor::resized()
     using namespace hp::id;
     auto b = getLocalBounds().reduced (12);
     auto top = b.removeFromTop (36);
-    titleArea = top.removeFromLeft (130);
+    titleArea = top.removeFromLeft (165);
     placeWithSteppers (presetBox, top.removeFromRight (250).reduced (0, 5));
     top.removeFromRight (10);
     placeWithSteppers (themeBox, top.removeFromRight (170).reduced (0, 5));
