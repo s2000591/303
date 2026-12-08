@@ -15,6 +15,15 @@ Muokkaa vapaasti; tekstit ovat englanniksi, ohjeet suomeksi.
    r/synthesizers rajaavat itsemainontaa (tarkista säännöt, osassa vain viikkoketjut). Liitä mukaan ääninäyte tai
    lyhyt video: pelkkä linkki hukkuu. Vastaa kommentteihin ensimmäisen päivän ajan.
 
+## Valmiit tiedostot (8.12.2026)
+
+- `cover/vinegar-cover-630x500.png` – itch.io-kansikuva (NEON-teema, logo ja alaotsikko)
+- `cover/screenshot-*.png` – kuvakaappaukset viidellä teemalla (neon, amber, tr-808, vector, gameboy)
+- `audio/00-vinegar-tour.mp3` – 36 s esittely: 12 presettiä x 3 s (Basic 303, Squelch, Sweater Acid, Goa Roller,
+  Screaming Shrimp, TS Screecher, MS-20 Screamer, Distortion+ Acid, VCS3 Space Acid, Freeware Acid 2002, Muff Wall, SEM Notch)
+- `audio/01-…37-*.mp3` – jokainen preset englanninkielisellä nimellä (sama 140 BPM:n kuvio, -16 LUFS)
+- Varsinainen demobiisi ja Reddit-video (30-60 s ruutukaappaus OBS:llä): käyttäjä tekee itse.
+
 ## itch.io
 
 **Title:** Vinegar – free 303-style bass synth
