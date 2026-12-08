@@ -156,7 +156,7 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     // PURISTUS (multiband)
     fl (id::mbSquash, "Squash", { 0.0f, 1.0f }, 0.0f, "", pct);
     fl (id::mbScream, "Scream", { -1.0f, 1.0f }, 0.0f, "", [] (float x, int) {
-        return std::abs (x) < 0.02f ? String ("0") : (x > 0 ? "+" : "") + String (roundToInt (x * 100.0f)); });
+        return std::abs (x) < 0.02f ? String ("0 %") : (x > 0 ? "+" : "") + String (roundToInt (x * 100.0f)) + " %"; });
 
     fl (id::volume, "Volume", { -36.0f, 6.0f }, 0.0f, "dB", [] (float x, int) { return String (x, 1) + " dB"; });
     return { v.begin(), v.end() };

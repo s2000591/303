@@ -28,3 +28,15 @@ edelleen". **Tehty release-haaraan, v1.0.0:**
 - 7.12.2026: **vektorinupit** (käyttäjä valitsi luonnoksista "vector"): ohut rengas, 21 asteikon ruksia (palavat arvoon asti,
   väriteemoissa hehkuen), osoitin pisteenä renkaalla, arvo ja yksikkö nupin sisällä (ei erillistä arvolaatikkoa).
   Tuplaklikkaus = oletusarvo. Arvon kirjoittaminen näppäimistöllä jäi pois (ei tekstilaatikkoa).
+
+## 8.12.2026: julkaisun valmistelu
+
+Käyttäjän päätökset (klo 11.06): Happo ja Vinegar pidetään erillään; freeware; jakelu itch.io, ilmoitus KVR:ään ja Redditiin.
+- **Julkaisu vain käsin** release-haarasta: Actions > Build > Run workflow (haara release). Tagi `vinegar-v<versio>`
+  (ei sekoitu mainin Happo-tageihin v0.x). Zipissä LICENSE.txt, README.txt (asennus, SmartScreen) ja fonttien lisenssit.
+- **LICENSE.txt** (luonnos, käyttäjä tarkistaa): ilmainen kaikkeen käyttöön myös kaupalliseen musiikkiin, muuttamattoman
+  zipin saa jakaa ilmaiseksi, ei myyntiä eikä muokattuja versioita, lähdekoodi nähtävillä mutta ei lisensoitu
+  uudelleenkäyttöön, ei takuuta. JUCE: Starter-taso (ilmainen, tuloraja 20 000 $ / 12 kk kaikista JUCE-tuotteista,
+  lahjoitukset mukaan lukien); VST 3 SDK: MIT (3.8 alkaen).
+- **docs/launch/LAUNCH.md**: itch.io-sivun, KVR-uutisen ja Reddit-postauksen luonnokset ja järjestys.
+- Korjaus: Scream-nupin arvosta puuttui yksikkö (nyt "+60 %").

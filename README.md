@@ -65,6 +65,9 @@ cmake --build build --config Release --target RenderTest
 
 ## Credits and licences
 
+Vinegar is freeware: free for any use, including commercial music, see [LICENSE.txt](LICENSE.txt).
+Built with JUCE (Starter licence) and the VST 3 SDK (MIT). VST is a registered trademark of Steinberg Media Technologies GmbH.
+
 Fonts: IBM Plex Mono and VT323 (SIL Open Font License, see `Resources/`). Built with JUCE.
 
 Vinegar started life as *Happo* (Finnish for "acid"). Finnish documentation and the full change history: [docs/README-fi.md](docs/README-fi.md).

@@ -1,0 +1,23 @@
+VINEGAR - FREEWARE LICENCE
+Copyright (c) 2026 s2000591. All rights reserved.
+
+1. Vinegar is free. You may use it at no cost for any purpose, including commercial music
+   production. Everything you make with Vinegar is yours; no credit is required.
+
+2. You may share the original, unmodified download (zip) free of charge, or link to the
+   official download page. You may not sell Vinegar, bundle it with paid products, or
+   distribute modified versions without written permission.
+
+3. The source code in the public GitHub repository is shared for reference and learning.
+   Unless a file says otherwise, it is not licensed for reuse in other products.
+
+4. Vinegar is provided "as is", without warranty of any kind. The author is not liable for
+   any damage or loss arising from its use. Back up your projects.
+
+Third-party components
+- JUCE (https://juce.com), used under the JUCE 8 licence (Starter tier).
+- VST 3 SDK by Steinberg Media Technologies GmbH (MIT licence).
+  VST is a registered trademark of Steinberg Media Technologies GmbH.
+- Fonts: IBM Plex Mono and VT323, SIL Open Font License 1.1 (see LICENSE-*.txt).
+- Filter, effect and pedal names refer to the hardware that inspired the models.
+  Vinegar is not affiliated with or endorsed by their makers.
