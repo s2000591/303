@@ -43,3 +43,6 @@ Käyttäjän päätökset (klo 11.06): Happo ja Vinegar pidetään erillään; f
 - 8.12.2026 klo 11.50: tekijänimi **Attic Workshop** (myös itch.io). COMPANY_NAME, LICENSE.txt, README ja KVR-teksti päivitetty.
   Lisenssiasia jäi tauolle (käyttäjä: ei edistetä nyt); LICENSE.txt on yhä luonnos.
 - 8.12.2026 klo 11.53: käyttäjä rekisteröi **JUCE 8 Starter -lisenssin** (aktiivinen). LICENSE.txt:n JUCE-rivi pitää paikkansa.
+- 8.12.2026 klo 12.05: käyttäjä **hyväksyi LICENSE.txt:n** (ei enää luonnos). Julkaisu aluksi **vain itch.ioon**
+  ("katson huomaako sen kukaan"); KVR ja Reddit myöhemmin. Itch-zip = Actionsin artefakti Vinegar-Windows (sisältää nyt
+  myös LICENSE.txt:n, README.txt:n ja fonttien lisenssit); GitHub-julkaisua (workflow käsin) ei tarvita tähän.
