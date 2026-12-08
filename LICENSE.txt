@@ -1,5 +1,5 @@
 VINEGAR - FREEWARE LICENCE
-Copyright (c) 2026 s2000591. All rights reserved.
+Copyright (c) 2026 Attic Workshop. All rights reserved.
 
 1. Vinegar is free. You may use it at no cost for any purpose, including commercial music
    production. Everything you make with Vinegar is yours; no credit is required.

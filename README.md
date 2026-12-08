@@ -1,6 +1,6 @@
 # Vinegar
 
-A small 303-style bass synth (VST3 + Standalone, Windows) — free.
+A small 303-style bass synth (VST3 + Standalone, Windows) by **Attic Workshop** — free.
 One voice, no sequencer: you play the lines from your DAW, and the 303 slide and accent flags are given with reserved MIDI notes.
 
 ![Vinegar, NEON theme](docs/vinegar-neon.png)

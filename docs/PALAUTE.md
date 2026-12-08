@@ -40,3 +40,5 @@ Käyttäjän päätökset (klo 11.06): Happo ja Vinegar pidetään erillään; f
   lahjoitukset mukaan lukien); VST 3 SDK: MIT (3.8 alkaen).
 - **docs/launch/LAUNCH.md**: itch.io-sivun, KVR-uutisen ja Reddit-postauksen luonnokset ja järjestys.
 - Korjaus: Scream-nupin arvosta puuttui yksikkö (nyt "+60 %").
+- 8.12.2026 klo 11.50: tekijänimi **Attic Workshop** (myös itch.io). COMPANY_NAME, LICENSE.txt, README ja KVR-teksti päivitetty.
+  Lisenssiasia jäi tauolle (käyttäjä: ei edistetä nyt); LICENSE.txt on yhä luonnos.

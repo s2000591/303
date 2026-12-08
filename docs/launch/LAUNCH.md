@@ -45,7 +45,7 @@ Model names refer to the hardware that inspired them; Vinegar is not affiliated 
 
 **Vinegar 1.0 – free 303-style bass synth for Windows**
 
-s2000591 has released Vinegar, a free 303-style bass synthesizer for Windows (VST3 / Standalone). Vinegar offers 20 filter
+Attic Workshop has released Vinegar, a free 303-style bass synthesizer for Windows (VST3 / Standalone). Vinegar offers 20 filter
 models including a 303-style diode ladder, authentic accent behaviour with the accent sweep, slide and accent driven by
 reserved MIDI notes, 13 distortion types with a band-limited "Dist Band", saturation, EQ, a tempo-synced phaser and a
 two-knob multiband compressor. 37 presets and 18 colour themes are included.
