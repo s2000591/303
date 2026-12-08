@@ -42,3 +42,4 @@ Käyttäjän päätökset (klo 11.06): Happo ja Vinegar pidetään erillään; f
 - Korjaus: Scream-nupin arvosta puuttui yksikkö (nyt "+60 %").
 - 8.12.2026 klo 11.50: tekijänimi **Attic Workshop** (myös itch.io). COMPANY_NAME, LICENSE.txt, README ja KVR-teksti päivitetty.
   Lisenssiasia jäi tauolle (käyttäjä: ei edistetä nyt); LICENSE.txt on yhä luonnos.
+- 8.12.2026 klo 11.53: käyttäjä rekisteröi **JUCE 8 Starter -lisenssin** (aktiivinen). LICENSE.txt:n JUCE-rivi pitää paikkansa.
