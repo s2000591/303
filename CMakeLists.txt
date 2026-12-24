@@ -62,7 +62,7 @@ target_link_libraries(Happo
         juce::juce_dsp
     PUBLIC
         juce::juce_recommended_config_flags
-        juce::juce_recommended_lto_flags
+        $<$<NOT:$<PLATFORM_ID:Darwin>>:juce::juce_recommended_lto_flags>
         juce::juce_recommended_warning_flags)
 
 if(HP_BUILD_TESTS)

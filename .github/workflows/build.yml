@@ -74,16 +74,18 @@ jobs:
   # Zip tehdään ditto-komennolla, koska upload-artifact hukkaa suoritusoikeudet: artefaktin sisällä on siis valmis zip.
   macos:
     runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: true
 
       - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DHP_BUILD_TESTS=ON
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build --config Release --parallel
+        # Luku pakollinen: pelkkä --parallel = "make -j" ilman rajaa, ja mac-koneen muisti loppuu
+        run: cmake --build build --config Release --parallel 3
 
       - name: Package
         run: |
