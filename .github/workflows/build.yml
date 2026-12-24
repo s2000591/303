@@ -69,3 +69,63 @@ jobs:
           make_latest: true
           generate_release_notes: false
           body_path: docs/RELEASE-NOTES.md
+
+  # macOS: universal (arm64 + x86_64), VST3 + AU + Standalone. Ad hoc -allekirjoitus, ei notarointia.
+  # Zip tehdään ditto-komennolla, koska upload-artifact hukkaa suoritusoikeudet: artefaktin sisällä on siis valmis zip.
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DHP_BUILD_TESTS=ON
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          D=dist/Vinegar-macOS
+          mkdir -p "$D"
+          A=build/Happo_artefacts/Release
+          cp -R "$A/VST3/Vinegar.vst3" "$A/AU/Vinegar.component" "$A/Standalone/Vinegar.app" "$D/"
+          cp LICENSE.txt Resources/LICENSE-*.txt "$D/"
+          cp docs/README-release-mac.txt "$D/README.txt"
+          for b in Vinegar.vst3 Vinegar.component Vinegar.app; do
+            codesign --force --deep --sign - "$D/$b"
+            codesign --verify --deep --strict "$D/$b"
+            lipo -archs "$D/$b/Contents/MacOS/Vinegar" | tee /tmp/archs
+            grep -q arm64 /tmp/archs && grep -q x86_64 /tmp/archs
+          done
+          V=$(sed -nE 's/^project\(Happo VERSION ([0-9.]+)\).*/\1/p' CMakeLists.txt)
+          ditto -c -k --keepParent "$D" "Vinegar-v$V-macOS.zip"
+
+      - name: Validate AU (auval)
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R dist/Vinegar-macOS/Vinegar.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          sleep 3
+          auval -v aumu Vng1 S2k5
+
+      - name: Validate VST3 (pluginval, arm64 + Intel/Rosetta)
+        run: |
+          set -e
+          curl -fsSL -o /tmp/pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+          mkdir -p /tmp/pv && ditto -x -k /tmp/pv.zip /tmp/pv
+          PV=/tmp/pv/pluginval.app/Contents/MacOS/pluginval
+          "$PV" --strictness-level 5 --validate-in-process --validate "$PWD/dist/Vinegar-macOS/Vinegar.vst3"
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            arch -x86_64 "$PV" --strictness-level 5 --validate-in-process --validate "$PWD/dist/Vinegar-macOS/Vinegar.vst3"
+          else
+            echo "::warning::Rosetta puuttuu, Intel-puolta ei ajettu"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Vinegar-macOS
+          path: Vinegar-v*-macOS.zip

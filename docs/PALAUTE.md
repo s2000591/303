@@ -46,3 +46,9 @@ Käyttäjän päätökset (klo 11.06): Happo ja Vinegar pidetään erillään; f
 - 8.12.2026 klo 12.05: käyttäjä **hyväksyi LICENSE.txt:n** (ei enää luonnos). Julkaisu aluksi **vain itch.ioon**
   ("katson huomaako sen kukaan"); KVR ja Reddit myöhemmin. Itch-zip = Actionsin artefakti Vinegar-Windows (sisältää nyt
   myös LICENSE.txt:n, README.txt:n ja fonttien lisenssit); GitHub-julkaisua (workflow käsin) ei tarvita tähän.
+
+## 24.12.2026: macOS-versio (haara `mac-build`)
+
+Käyttäjä pyysi Vinegarista mac-version. Actions-työ `macos`: universal (arm64 + x86_64), VST3 + AU + Standalone, tarkistus auvalilla ja
+pluginvalilla. Artefakti `Vinegar-macOS` sisältää valmiin zipin. Ad hoc -allekirjoitus, ei notarointia: käyttäjän pitää poistaa
+karanteeni (ohje docs/README-release-mac.txt).

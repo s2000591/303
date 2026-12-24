@@ -1,4 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
+# macOS: Intel + Apple Silicon samaan pakettiin (ei vaikuta Windowsiin). Asetettava ennen project()-riviä.
+set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version")
+set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
 project(Happo VERSION 1.0.0)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -27,8 +30,10 @@ juce_add_plugin(Happo
     COPY_PLUGIN_AFTER_BUILD FALSE
     PLUGIN_MANUFACTURER_CODE S2k5
     PLUGIN_CODE Vng1
+    BUNDLE_ID com.atticworkshop.vinegar
+    AU_MAIN_TYPE kAudioUnitType_MusicDevice
     VST3_CATEGORIES Instrument Synth
-    FORMATS VST3 Standalone)
+    FORMATS VST3 AU Standalone)  # AU rakentuu vain macOS:llä
 
 # fontit (SIL OFL, samat kuin Pumissa): IBM Plex Mono ja VT323
 juce_add_binary_data(HappoFonts SOURCES
