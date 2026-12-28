@@ -4,7 +4,7 @@ Muokkaa vapaasti; tekstit ovat englanniksi, ohjeet suomeksi.
 
 ## Järjestys
 
-1. **GitHub-julkaisu:** Actions → Build → *Run workflow* → haara `release`. Tekee tagin `vinegar-v1.0.0` ja julkaisun
+1. **GitHub-julkaisu:** Actions → Build → *Run workflow* → haara `main`. Tekee tagin `vinegar-v1.0.0` ja julkaisun
    zipillä (mukana LICENSE.txt, README.txt ja fonttien lisenssit). Tämä on lataustiedoston "virallinen" lähde.
 2. **itch.io:** sama zip itch.io-sivulle (alla teksti). Hinnoittelu: *No payments* tai *Free, donations optional*.
    Huom: lahjoitukset lasketaan JUCE Starter -lisenssin tulorajaan (20 000 $ / 12 kk, kaikki JUCE-tuotteet yhteensä).

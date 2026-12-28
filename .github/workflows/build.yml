@@ -37,13 +37,13 @@ jobs:
           name: Vinegar-Windows
           path: dist/
 
-      # Julkaisu (release-haara, Vinegar): vain käsin, Actions > Build > Run workflow (haara: release).
-      # Tagi vinegar-v<versio>, jotta se ei sekoitu mainin Happo-julkaisuihin (v0.x). Uusi julkaisu = nosta versiota
+      # Julkaisu (Vinegar): vain käsin, Actions > Build > Run workflow (haara: main).
+      # Tagi vinegar-v<versio>, jotta se ei sekoitu vanhoihin Happo-julkaisuihin (v0.x). Uusi julkaisu = nosta versiota
       # CMakeLists.txt:ssä ja aja workflow käsin. Artefaktissa ja zipissä mukana LICENSE.txt, README.txt ja fonttien lisenssit
       # (artefakti Vinegar-Windows.zip käy sellaisenaan itch.ioon ilman GitHub-julkaisua).
       - name: Check version
         id: ver
-        if: github.ref == 'refs/heads/release' && github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
         shell: pwsh
         run: |
           $v = (Select-String -Path CMakeLists.txt -Pattern 'project\(Happo VERSION ([0-9.]+)\)').Matches[0].Groups[1].Value

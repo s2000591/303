@@ -1,5 +1,8 @@
 # Happo
 
+> Happo on nyt **Vinegar** (28.12.2026), ks. [README](../README.md). Tämä on Happon suomenkielinen ohje.
+> Viimeinen Happo on tagi `v0.7.0`.
+
 Pieni 303-tyyppinen bassosyntikka (VST3 + Standalone, Windows) omiin bassolinjoihin.
 Yksi ääni, ei sekvensseriä: linjat soitetaan DAW:sta, ja 303:n slide- ja aksenttiliput
 annetaan varatuilla MIDI-nuoteilla.

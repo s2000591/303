@@ -52,3 +52,11 @@ Käyttäjän päätökset (klo 11.06): Happo ja Vinegar pidetään erillään; f
 Käyttäjä pyysi Vinegarista mac-version. Actions-työ `macos`: universal (arm64 + x86_64), VST3 + AU + Standalone, tarkistus auvalilla ja
 pluginvalilla. Artefakti `Vinegar-macOS` sisältää valmiin zipin. Ad hoc -allekirjoitus, ei notarointia: käyttäjän pitää poistaa
 karanteeni (ohje docs/README-release-mac.txt).
+
+## 28.12.2026: Vinegar on uusi Happo
+
+Käyttäjä: "tehdään niin että vinegar on uusi happo niin ei tarvitse ylläpitää kahta versiota". Kumoaa 8.12.2026 päätöksen pitää
+ne erillään. Haarat `release` ja `mac-build` (sama commit) yhdistettiin mainiin, ja kehitys jatkuu mainissa.
+- Viimeinen Happo on tagi `v0.7.0`. Sitä ei enää päivitetä.
+- Tunnisteet pysyvät (Vinegar Vng1, Happo Hpo1): vanhat Happo-projektit tarvitsevat yhä asennetun Happon.
+- Julkaisu tehdään edelleen vain käsin, nyt haarasta `main`.
