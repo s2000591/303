@@ -5,6 +5,8 @@ One voice, no sequencer: you play the lines from your DAW, and the 303 slide and
 
 ![Vinegar, NEON theme](docs/vinegar-neon.png)
 
+> **1.0.1:** lighter on the CPU. The heaviest preset, Chainsaw, went from about 5.7 % to 2.2 % of one core, and VCS3 from 5.2 % to 3.4 %. The sound is unchanged: 80 of 85 test renders are bit-identical and the rest differ by less than −124 dB. Not yet tried in a DAW.
+
 ## Features
 
 - **Oscillator:** saw ↔ square morph, −1 octave sub, three start-phase modes (free like a 303, from the edge, from zero).
